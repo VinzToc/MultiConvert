@@ -1,5 +1,13 @@
 [
  {
+  "v": "1.0.1",
+  "date": "2026-12-01",
+  "titre": "Nouveau logo",
+  "items": [
+   "MultiConvert change de logo : coureur, VMA, distance, temps et barèmes."
+  ]
+ },
+ {
   "v": "1.0.0",
   "date": "2026-11-30",
   "titre": "MultiConvert 1.0 — bienvenue !",
