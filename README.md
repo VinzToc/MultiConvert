@@ -1,12 +1,21 @@
 # MultiConvert
 
-Application du portail **Mes Apps EPS** (en préparation) : créer des modèles de conversion et des barèmes de notation, les tester, les partager (bibliothèque VinzNeuron, autre appareil) et les utiliser comme colonne dans **SuiviProf**.
+Application prof (PWA) du portail **Mes Apps EPS** : créer des modèles de conversion et des barèmes de notation, les tester, les partager (bibliothèque VinzNeuron, autre appareil) et les utiliser comme colonne dans **SuiviProf**.
 
-## Déjà disponible
-- `mc-core.js` v1.0 : moteur de conversion commun, utilisé à l'identique par MultiConvert et SuiviProf.
-  - Conversions guidées : temps → vitesse, temps → allure, distance en un temps fixe → vitesse (test 6 min, Cooper), palier → vitesse (navette 20 m), VMA → temps de passage, formule a × valeur + b.
-  - Barèmes : performance → note, par paliers ou progressif, arrondi, tables filles / garçons.
-  - Stockage partagé (même adresse vinztoc.github.io) : `localStorage` « multiconvert_v1 ».
+Publiée sur https://vinztoc.github.io/MultiConvert/ (GitHub Pages, branche `main`, dossier `/`).
 
-## À venir
-Interface MultiConvert (modèles, testeur, import / export), colonne « 🔁 Conversion » dans SuiviProf, intégration au portail.
+## Fonctions
+- **Conversions guidées** (sans formule à écrire) : temps → vitesse, temps → allure, distance en un temps fixe → vitesse (test 6 min, Cooper), palier → vitesse (navette 20 m), vitesse → allure, VMA → temps de passage, formule a × valeur + b. Modèles « en un geste ».
+- **Barèmes de notation** : performance (temps, distance, vitesse, nombre) → note, par paliers ou progressifs, note sur N, arrondi, tables filles / garçons. Générateur de table régulière, collage depuis un tableur, tri.
+- **Testeur** : une valeur ou une liste, courbe du barème.
+- **Partage** : export .json d'un modèle (`{app:'multiconvert', type:'modele', v:1, modele}`) ou de tous (`type:'modeles', list`), import (un modèle déjà présent n'est remplacé que par une version plus récente, champ `maj`).
+
+## Moteur commun
+`mc-core.js` : moteur de conversion, **fichier identique** dans MultiConvert et SuiviProf (à copier tel quel dans les deux dépôts à chaque modification).
+Stockage partagé (même adresse vinztoc.github.io) : `localStorage` « multiconvert_v1 » = `{v:1, maj, list:[modèles]}`.
+
+## Dans SuiviProf
+Colonne « 🔁 Conversion MultiConvert » : choix d'un modèle et d'une colonne source ; le modèle est copié dans la colonne (bouton « Appliquer la version à jour » quand il a été modifié dans MultiConvert). Un barème peut compter dans la moyenne, avec un coefficient ; le sexe des élèves vient du portail (colonne Sexe de l'export Pronote).
+
+## Fichiers
+`index.html` (appli), `mc-core.js` (moteur), `version.js` (seul endroit où changer la version), `nouveautes.json` + `nouveautes.js` (fenêtre Nouveautés), `footer.js` (bandeau commun et carte d'installation), `sw.js` (hors ligne), `manifest.webmanifest`, `icons/`.
