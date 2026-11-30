@@ -1,6 +1,6 @@
 # MultiConvert
 
-Application prof (PWA) du portail **Mes Apps EPS** : créer des modèles de conversion et des barèmes de notation, les tester, les partager (bibliothèque VinzNeuron, autre appareil) et les utiliser comme colonne dans **SuiviProf**.
+Application prof (PWA) du portail **MesAppsEPS Prof** : créer des modèles de conversion et des barèmes de notation, les tester, les partager (bibliothèque VinzNeuron, autre appareil) et les utiliser comme colonne dans **SuiviProf**.
 
 Publiée sur https://vinztoc.github.io/MultiConvert/ (GitHub Pages, branche `main`, dossier `/`).
 
