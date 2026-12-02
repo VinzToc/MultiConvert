@@ -113,23 +113,8 @@ legend{font:800 .74rem var(--sys);letter-spacing:.12em;text-transform:uppercase;
 .ev-who{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:center;font-size:1.05rem}.ev-who small{display:block;color:var(--mute);font-size:.75rem;font-weight:600}
 .ev-off{min-height:320px;display:grid;place-items:center;text-align:center;border:1.5px dashed var(--line);border-radius:18px;color:var(--mute);font-weight:800;padding:14px;font-size:1.2rem}
 .ev-off.small{font-size:.9rem}
-.sc{display:grid;gap:2px;user-select:none;-webkit-user-select:none}
-.sc-best{font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);text-align:center}
-.sc-track{position:relative;height:clamp(360px,62vh,580px);margin:16px 0;cursor:ns-resize;touch-action:none;border-radius:12px;outline-offset:8px}
-.sc-fill{position:absolute;left:50%;top:-8px;bottom:-8px;width:16px;transform:translateX(-50%);border-radius:8px;background:linear-gradient(180deg,hsl(125 70% 46%),hsl(62 85% 52%) 50%,hsl(2 75% 56%));box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 0 18px rgba(0,0,0,.35)}
-.mk{position:absolute;left:0;right:0;height:0;display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:center;column-gap:8px;pointer-events:none}
-.mk i{height:3px;width:30px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
-.mk-p{text-align:right;font:600 14px/1 var(--cond);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mk-n{font:700 17px/1 var(--cond)}
-.mk-h .mk-p,.mk-h .mk-n{visibility:hidden}
-.sc-needle{position:absolute;left:-6px;right:-6px;height:0;display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);align-items:center;column-gap:4px;pointer-events:none;z-index:2}
-.nd-k{width:40px;height:40px;border-radius:50%;background:#fff;border:5px solid var(--c2);box-shadow:0 0 0 4px rgba(61,139,255,.3),0 6px 16px rgba(0,0,0,.55)}
-.nd-p{justify-self:end;background:var(--c2);color:#fff;font:700 17px/1.2 var(--cond);padding:3px 9px;border-radius:9px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.45)}
-.nd-n{justify-self:start;background:var(--gY);color:var(--dark);font:700 19px/1.2 var(--cond);padding:3px 9px;border-radius:9px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.45)}
-.nd-p:empty,.nd-n:empty{display:none}
-.sc-track:focus-visible .nd-k{border-color:var(--c1)}
 tr.rk{cursor:pointer}tr.rk:hover td{background:rgba(255,255,255,.05)}tr.rk.on td{background:rgba(61,139,255,.2)}
-@media(max-width:600px){.ev{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px}.mk-p{font-size:12.5px}.mk-n{font-size:15px}.nd-p{font-size:15px;padding:2px 6px}.nd-n{font-size:16px;padding:2px 6px}.ev .res b{font-size:40px}.ev-who{font-size:.92rem}}
+@media(max-width:600px){.ev{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px}.ev .res b{font-size:40px}.ev-who{font-size:.92rem}}
 @media(max-width:380px){.ev{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
 dialog.dlg{width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);overflow:auto;border:1px solid var(--line);border-radius:22px;padding:20px;background:#0f1d38;color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.6)}
 dialog.dlg::backdrop{background:rgba(3,8,20,.7);backdrop-filter:blur(4px)}
@@ -186,6 +171,7 @@ td.r{font:700 19px var(--cond);color:var(--c1)}
 <input type="file" id="file" accept="application/json,.json" multiple hidden>
 <script src="eps-core.js"></script>
 <script src="mc-core.js"></script>
+<script src="mc-scale.js"></script>
 <script>
 {
 /* MultiConvert : modèles de conversion et barèmes (moteur commun mc-core.js, identique dans SuiviProf).
@@ -350,7 +336,7 @@ function render(){
  let body;if(S.view==='edit'&&S.ed)body=viewEdit();else body=S.tab==='evaluer'?viewEval():S.tab==='tester'?viewTester():S.tab==='partager'?viewPartager():viewModeles();
  const y=scrollY,vk=S.view+'|'+S.tab+'|'+(S.ed?S.ed.id:'');$('#app').classList.toggle('still',render.vk===vk);render.vk=vk;
  $('#app').innerHTML=header()+`<main class="wrap">${body}${verLine()}</main>`+tabbar()+(S.flash?`<div class="toast${S.view==='edit'?' hi':''}" role="status">${esc(S.flash)}</div>`:'')+(S.updated?`<div class="toast" role="status">Nouvelle version de MultiConvert installée.<button class="btn sm pri" data-act="reload">Recharger</button></div>`:'');
- scrollTo(0,y);updTest()}
+ scrollTo(0,y);updTest();if(typeof bindEval==='function'&&S.tab==='evaluer'&&S.view!=='edit')bindEval()}
 
 /* ---------- actions ---------- */
 const byId=id=>S.list.find(m=>m.id===id);
@@ -491,24 +477,7 @@ function hydrate(m){if(!m)return;const lab=Object.fromEntries(Object.entries(TAB
   if(r.x!=null||r.st||r.com){evSet(m.id,d,e.id,r);ch=true}}return ch}
 
 /* ── échelle verticale ── */
-function niceStep(v){const p=10**Math.floor(Math.log10(v||1)),f=v/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
-function scaleOf(m,t){const b=m.bareme,R=(t?MC.rowsOf(b,t==='A'?'A':t==='T'?'':t,t==='A'):[]).map(r=>[MC.N(r[0]),MC.N(r[1])]).filter(r=>r[0]!=null&&r[1]!=null).sort((a,c)=>a[0]-c[0]);
- if(!R.length)return null;let lo=R[0][0],hi=R[R.length-1][0];if(hi===lo){lo-=1;hi+=1}const pad=(hi-lo)*.07;lo-=pad;hi+=pad;if(R[0][0]>=0&&lo<0)lo=0;
- const ints=R.every(r=>Number.isInteger(r[0]));let st=Math.max(b.in==='temps'?0.1:0.01,niceStep((hi-lo)/320));if(ints&&b.in!=='temps'&&st<1&&hi-lo<=320)st=1;
- lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;return{R,lo,hi,st,top:b.dir==='min'?'lo':'hi',sur:b.sur||20}}
-const fracOf=(S2,x)=>{const f=(x-S2.lo)/(S2.hi-S2.lo);return Math.max(0,Math.min(1,S2.top==='hi'?1-f:f))};
-const valAt=(S2,f)=>{f=Math.max(0,Math.min(1,f));const x=S2.top==='hi'?S2.hi-f*(S2.hi-S2.lo):S2.lo+f*(S2.hi-S2.lo);return Math.round(Math.round(x/S2.st)*S2.st*1000)/1000};
-const noteCol=(y,sur)=>`hsl(${Math.round(Math.max(0,Math.min(1,y/sur))*125)} 78% 55%)`;
-function scaleHTML(m,S2,x,y){if(!S2)return'<p class="warnline">Table du barème vide pour cet élève.</p>';const b=m.bareme;let last=-99;
- const marks=S2.R.slice().sort((a,c)=>fracOf(S2,a[0])-fracOf(S2,c[0])).map(r=>{const f=fracOf(S2,r[0]),px=f*100;const show=px-last>=4.2;if(show)last=px;
-  return `<div class="mk${show?'':' mk-h'}" style="top:${(f*100).toFixed(2)}%"><span class="mk-p">${esc(MC.fmtIn(b.in,r[0]))}</span><i style="background:${noteCol(r[1],S2.sur)}"></i><span class="mk-n" style="color:${noteCol(r[1],S2.sur)}">${esc(String(r[1]).replace('.',','))}</span></div>`}).join('');
- const f=x==null?null:fracOf(S2,x);
- return `<div class="sc" id="sc"><div class="sc-best">▲ meilleure performance</div>
-  <div class="sc-body"><div class="sc-track" id="track" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Performance de l'élève" aria-valuemin="${S2.lo}" aria-valuemax="${S2.hi}" ${x!=null?`aria-valuenow="${x}" aria-valuetext="${esc(MC.fmtIn(b.in,x))}"`:''}>
-   <div class="sc-fill"></div>${marks}
-   <div class="sc-needle" id="needle" ${f==null?'hidden':''} style="top:${f==null?50:(f*100).toFixed(2)}%"><span class="nd-p" id="ndp">${x!=null?esc(MC.fmtIn(b.in,x)):''}</span><b class="nd-k"></b><span class="nd-n" id="ndn">${y!=null?esc(MC.fmt(m,y).replace(/ \/.*/,'')):''}</span></div>
-  </div></div><div class="sc-best">▼</div></div>`}
-
+/* échelle : composant commun mc-scale.js (MCS), identique dans SuiviProf */
 /* ── vue ── */
 function viewEval(){const B=baremes();
  let h=`<section class="hero"><p class="kick">Évaluer</p><h1 class="title">Évaluer une classe</h1><p class="lead">Choisissez un barème, une classe ou un groupe et la date, puis placez le curseur de l'échelle à la performance de chaque élève : la note s'affiche et s'enregistre dans MesAppsEPS Prof.</p></section>`;
@@ -523,10 +492,10 @@ function viewEval(){const B=baremes();
  h+=`<div class="chips" role="list">${E.map(e=>{const r=evOf(m.id,c.date,e.id),st=r?(r.st?'a':r.x!=null?'c':''):'';return `<button class="chip${e.id===c.eid?' on':''}" data-act="evpick" data-id="${esc(e.id)}" role="listitem"><i class="dot ${st}"></i>${esc(e.nom.toUpperCase())} ${esc(e.prenom)}</button>`}).join('')}</div>`;
  const k=E.findIndex(e=>e.id===c.eid),e=E[k];
  if(!e)return h+'<div class="card"><p class="muted">Aucun élève dans cette classe.</p></div>';
- const r=evOf(m.id,c.date,e.id)||{},t=tabOf(m,e,r),S2=t?scaleOf(m,t):null,y=noteOfR(m,e,r),K=KEYS(m.bareme),fin=E.filter(x=>{const q=evOf(m.id,c.date,x.id);return q&&(q.st||q.x!=null)}).length;
+ const r=evOf(m.id,c.date,e.id)||{},t=tabOf(m,e,r),S2=t?MCS.scale(m,t):null,y=noteOfR(m,e,r),K=KEYS(m.bareme),fin=E.filter(x=>{const q=evOf(m.id,c.date,x.id);return q&&(q.st||q.x!=null)}).length;
  h+=`<div class="ev card">
   <div class="ev-who"><button class="btn sm" data-act="evnav" data-d="-1" ${k<=0?'disabled':''} aria-label="Élève précédent">◀</button><div><b>${esc(e.nom.toUpperCase())}</b> ${esc(e.prenom)}<small>${esc(e.classe||'')}${e.sexe?' · '+(/^f/i.test(e.sexe)?'F':'G'):''} · ${k+1}/${E.length} · ${fin} évalué(s)</small></div><button class="btn sm" data-act="evnav" data-d="1" ${k>=E.length-1?'disabled':''} aria-label="Élève suivant">▶</button></div>
-  <div class="ev-scale">${r.st?`<div class="ev-off">${esc(r.st)}</div>`:!t?`<div class="ev-off small">Sexe inconnu : choisissez la table ${K.filter(q=>q!=='A').map(q=>TAB[q].toLowerCase()).join(' ou ')}.</div>`:scaleHTML(m,S2,r.x,y)}</div>
+  <div class="ev-scale">${r.st?`<div class="ev-off">${esc(r.st)}</div>`:!t?`<div class="ev-off small">Sexe inconnu : choisissez la table ${K.filter(q=>q!=='A').map(q=>TAB[q].toLowerCase()).join(' ou ')}.</div>`:MCS.html(m,S2,r.x,y)}</div>
   <div class="ev-side">
    <div class="seg" role="group" aria-label="Présence">${['','Absent','Dispensé'].map(s=>`<button type="button" data-act="evst" data-k="${s}" aria-pressed="${(r.st||'')===s}">${s||'Présent'}</button>`).join('')}</div>
    ${K.length>1?`<div><div class="small muted" style="margin-bottom:4px">Table du barème</div><div class="seg" role="group" aria-label="Table">${K.map(q=>`<button type="button" class="${tabCls(q)}" data-act="evtab" data-k="${q}" aria-pressed="${t===q}">${TAB[q]}</button>`).join('')}</div></div>`:''}
@@ -552,22 +521,13 @@ function selRow(B,m){const c=EV.cur,G=groupes(),cl=Lok&&L.length?classes():[],op
 function evCur(){const c=EV.cur,m=byId(c.mid),e=L.find(x=>x.id===c.eid);return{c,m,e,r:Object.assign({},evOf(c.mid,c.date,c.eid)||{})}}
 function evPut(r){const{c}=evCur();evSet(c.mid,c.date,c.eid,r);queue(c.mid,c.date,c.eid)}
 /* mise à jour en direct pendant le glissement (sans tout redessiner) */
-function evLive(x){const{m,e,r}=evCur();if(!m||!e)return;const t=tabOf(m,e,r),S2=scaleOf(m,t);if(!S2)return;const y=MC.apply(m,x,ctxOf(t)),f=fracOf(S2,x);
- const nd=$('#needle');if(nd){nd.hidden=false;nd.style.top=(f*100).toFixed(2)+'%';$('#ndp').textContent=MC.fmtIn(m.bareme.in,x);$('#ndn').textContent=y!=null?MC.fmt(m,y).replace(/ \/.*/,''):''}
- const tr=$('#track');if(tr){tr.setAttribute('aria-valuenow',x);tr.setAttribute('aria-valuetext',MC.fmtIn(m.bareme.in,x))}
+function evLive(x){const{m,e,r}=evCur();if(!m||!e)return;const t=tabOf(m,e,r),S2=MCS.scale(m,t);if(!S2)return;const y=MC.apply(m,x,ctxOf(t));
+ MCS.move(document.querySelector('.ev .mcs-track'),m,S2,x,y);
  const n=$('#evnote');if(n){n.textContent=y==null?'—':MC.fmt(m,y);n.className=y==null?'none':''}const p=$('#evperf');if(p)p.textContent=MC.fmtIn(m.bareme.in,x);const xi=$('#evx');if(xi)xi.value=perfTxt(m.bareme.in,x)}
-function evCommit(x,keepFocus){const{r}=evCur();r.x=x;r.st='';evPut(r);render();if(keepFocus)$('#track')?.focus()}
-let drag=null,evKeyT=null;
-document.addEventListener('pointerdown',ev=>{const tr=ev.target.closest('#track');if(!tr)return;const{m,e,r}=evCur();if(!m||!e)return;const S2=scaleOf(m,tabOf(m,e,r));if(!S2)return;
- ev.preventDefault();tr.setPointerCapture(ev.pointerId);const at=y=>{const b=tr.getBoundingClientRect();return valAt(S2,(y-b.top)/b.height)};drag={S2,at,x:at(ev.clientY)};evLive(drag.x);tr.focus({preventScroll:true})});
-document.addEventListener('pointermove',ev=>{if(!drag)return;drag.x=drag.at(ev.clientY);evLive(drag.x)});
-const endDrag=()=>{if(!drag)return;const x=drag.x;drag=null;evCommit(x,true)};
-document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
-document.addEventListener('keydown',ev=>{if(ev.target.id!=='track')return;const{m,e,r}=evCur();if(!m||!e)return;const S2=scaleOf(m,tabOf(m,e,r));if(!S2)return;
- const up=S2.top==='hi'?1:-1,mul=ev.key==='PageUp'||ev.key==='PageDown'?10:1;let d=0;
- if(ev.key==='ArrowUp'||ev.key==='PageUp')d=up*mul;else if(ev.key==='ArrowDown'||ev.key==='PageDown')d=-up*mul;else if(ev.key==='Enter'){act.evnav({dataset:{d:'1'}});return}else return;
- ev.preventDefault();const x0=r.x!=null?r.x:(S2.lo+S2.hi)/2,x=Math.round(Math.min(S2.hi,Math.max(S2.lo,x0+d*S2.st))/S2.st)*S2.st;evLive(Math.round(x*1000)/1000);
- clearTimeout(evKeyT);evKeyT=setTimeout(()=>evCommit(Math.round(x*1000)/1000,true),450)});
+function evCommit(x,keepFocus){const{r}=evCur();r.x=x;r.st='';evPut(r);render();if(keepFocus)document.querySelector('.ev .mcs-track')?.focus({preventScroll:true})}
+/* liaison de l'échelle après chaque affichage de l'onglet Évaluer */
+function bindEval(){const tr=document.querySelector('.ev .mcs-track');if(!tr)return;const{m,e,r}=evCur();if(!m||!e)return;const S2=MCS.scale(m,tabOf(m,e,r));
+ MCS.bind(tr,S2,{get:()=>evCur().r.x,live:evLive,commit:x=>evCommit(x,true),next:()=>act.evnav({dataset:{d:'1'}})})}
 Object.assign(act,{
  evpick(e){EV.cur.eid=e.dataset.id;saveEV();render();if(innerWidth<900)document.querySelector('.ev')?.scrollIntoView({block:'start',behavior:'smooth'})},
  evnav(e){const E=elevesDe(EV.cur.classe),k=E.findIndex(x=>x.id===EV.cur.eid)+(+e.dataset.d);if(E[k]){EV.cur.eid=E[k].id;saveEV();render()}},
@@ -608,7 +568,8 @@ function spOptions(SP,D,ids){const out=[];
   if(!out.some(o=>o.cl===cl))for(const c of K.cycles||[])if(c.du&&c.au&&c.du<=D&&D<=c.au)out.push({cl,c,s:null})}
  return out.sort((a,b)=>(!a.s)-(!b.s)||String(a.s?.heure||'').localeCompare(String(b.s?.heure||'')))}
 const cyNm=c=>(c.ca?c.ca+' · ':'')+(c.nom||'Cycle');
-const spLinked=(s,m)=>s&&(s.cols||[]).find(x=>x.type==='conv'&&x.o&&x.o.link&&x.o.m&&x.o.m.id===m.id);
+/* colonne de la séance déjà liée à ce barème : transférée depuis MultiConvert (o.link) ou créée dans SuiviProf en saisie directe sur l'échelle (o.direct) */
+const spLinked=(s,m)=>s&&(s.cols||[]).find(x=>x.type==='conv'&&x.o&&(x.o.link||x.o.direct)&&x.o.m&&x.o.m.id===m.id);
 function spDialog(){const{c,m}=evCur();if(!m)return;const D=c.date,cl=c.classe,E=elevesDe(cl),ids=E.map(e=>e.id);
  const R=ids.map(id=>evOf(m.id,D,id)).filter(r=>r&&(r.x!=null||r.st)),nP=R.filter(r=>!r.st).length,nSt=R.length-nP;
  const SP=spRead(),opts=SP&&R.length?spOptions(SP,D,ids):[];let body;
@@ -631,11 +592,11 @@ function spTransfer(o,m,D,E){const SP=spRead();if(!SP)throw new Error('carnet Su
  c.seq=c.seq||0;let s=o.s&&c.seances.find(x=>x.id===o.s.id),cree=false;
  if(!s){s={id:spUid(),date:D,cren:'',heure:'',titre:'',cols:SP_MARK.map(([type,nom,cat])=>({id:spUid(),code:'c'+(++c.seq),type,nom,cat,o:{}}))};
   c.seances.push(s);c.seances.sort((a,b)=>(a.date+(a.heure||'')).localeCompare(b.date+(b.heure||'')));cree=true}
- const b=m.bareme;let conv=spLinked(s,m),perf=conv&&s.cols.find(x=>x.code===conv.o.src);const nouv=!conv;
+ const b=m.bareme;let conv=spLinked(s,m),perf=conv&&(conv.o.direct?conv:s.cols.find(x=>x.code===conv.o.src));const nouv=!conv;
  if(!perf){const[ty,nom,o2]=SP_TYPE[b.in]||SP_TYPE.nombre;perf={id:spUid(),code:'c'+(++c.seq),type:ty,nom,cat:'Performance',o:Object.assign({},o2)};
   const i=conv?s.cols.indexOf(conv):s.cols.length;s.cols.splice(i,0,perf)}
  if(!conv){conv={id:spUid(),code:'c'+(++c.seq),type:'conv',nom:m.nom,cat:'Évaluation',o:{moy:true,coef:1,adapt:[],sx:{},link:true}};s.cols.push(conv)}
- conv.o.m=clone(m);conv.o.src=perf.code;conv.o.link=true;conv.o.adapt=Array.isArray(conv.o.adapt)?conv.o.adapt:[];conv.o.sx=conv.o.sx||{};s.fold=false;c.vals=c.vals||{};
+ conv.o.m=clone(m);if(!conv.o.direct){conv.o.src=perf.code;conv.o.link=true}conv.o.adapt=Array.isArray(conv.o.adapt)?conv.o.adapt:[];conv.o.sx=conv.o.sx||{};s.fold=false;c.vals=c.vals||{};
  const mk=t=>s.cols.find(x=>x.type===t);let n=0,st=0;
  for(const e of E){const r=evOf(m.id,D,e.id);if(!r||(r.x==null&&!r.st))continue;const V=c.vals[e.id]=c.vals[e.id]||{};
   const t=tabOf(m,e,r),ad=new Set(conv.o.adapt);if(t==='A')ad.add(e.id);else ad.delete(e.id);conv.o.adapt=[...ad];
@@ -647,7 +608,7 @@ function spTransfer(o,m,D,E){const SP=spRead();if(!SP)throw new Error('carnet Su
 function evReload(){try{const j=JSON.parse(localStorage.getItem(EKEY)||'null');if(j&&j.ev){EV.ev=j.ev;EV.ad=j.ad||{};EV.pend=j.pend||[];if(j.cur&&!EV.cur.mid)EV.cur=j.cur}}catch(e){}}
 async function pendSP(){const P=Array.isArray(EV.pend)?EV.pend:[];if(!P.length||!L.length)return;EV.pend=[];saveEV();
  P.forEach(p=>{if(byId(p.mid))queue(p.mid,p.date,p.eid)});const n=await flushEPS();if(n)pmsgSet(`✔ ${P.length} performance(s) reçue(s) de SuiviProf enregistrée(s) dans MesAppsEPS Prof`,true)}
-addEventListener('storage',ev=>{if(ev.key!==EKEY||!ev.newValue)return;evReload();if(S.tab==='evaluer'&&S.view!=='edit'&&!drag)render();pendSP()});
+addEventListener('storage',ev=>{if(ev.key!==EKEY||!ev.newValue)return;evReload();if(S.tab==='evaluer'&&S.view!=='edit'&&!MCS.busy())render();pendSP()});
 act.evsp=()=>spDialog();
 
 let first=false;try{first=localStorage.getItem(KEY)===null}catch(e){}

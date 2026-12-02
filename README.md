@@ -14,6 +14,9 @@ Publiée sur https://vinztoc.github.io/MultiConvert/ (GitHub Pages, branche `mai
 - **Partage** : export .json d'un modèle (`{app:'multiconvert', type:'modele', v:1, modele}`) ou de tous (`type:'modeles', list`), import (un modèle déjà présent n'est remplacé que par une version plus récente, champ `maj`).
 
 ## Moteur commun
+
+`mc-scale.js` : échelle curseur verticale (API `MCS.scale`, `MCS.html`, `MCS.bind`, `MCS.move`), **fichier identique** dans MultiConvert (onglet Évaluer) et SuiviProf (fenêtre de la colonne Conversion en saisie directe).
+
 `mc-core.js` (v1.1, barème adapté : table `rows.A`, `bareme.adapte`, `MC.apply(m, x, {sexe, adapte})`) : moteur de conversion, **fichier identique** dans MultiConvert et SuiviProf (à copier tel quel dans les deux dépôts à chaque modification).
 Stockage partagé (même adresse vinztoc.github.io) : `localStorage` « multiconvert_v1 » = `{v:1, maj, list:[modèles]}`.
 

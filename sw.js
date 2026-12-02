@@ -1,7 +1,7 @@
 importScripts('version.js');
 // MultiConvert — fonctionnement hors ligne. La version (version.js) renouvelle le cache à chaque mise à jour.
 const CACHE='multiconvert-v'+APP_VERSION;
-const SHELL=['./','./index.html','./manifest.webmanifest','./version.js','./mc-core.js','./eps-core.js','./nouveautes.js','./nouveautes.json','./footer.js','./icons/icon-192.png','./icons/icon-512.png'];
+const SHELL=['./','./index.html','./manifest.webmanifest','./version.js','./mc-core.js','./mc-scale.js','./eps-core.js','./nouveautes.js','./nouveautes.json','./footer.js','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('multiconvert')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

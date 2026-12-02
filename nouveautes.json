@@ -1,5 +1,15 @@
 [
  {
+  "v": "1.4.0",
+  "date": "2026-12-02",
+  "titre": "Même échelle dans SuiviProf",
+  "items": [
+   "L'échelle curseur de l'onglet « Évaluer » devient un composant commun (mc-scale.js) : SuiviProf l'utilise dans sa fenêtre d'évaluation (colonne « 🔁 Conversion » en saisie directe).",
+   "Les performances saisies sur l'échelle dans SuiviProf arrivent dans l'onglet « Évaluer » et dans MesAppsEPS Prof.",
+   "Le transfert vers SuiviProf alimente aussi une colonne en saisie directe déjà créée dans la séance."
+  ]
+ },
+ {
   "v": "1.3.0",
   "date": "2026-12-02",
   "titre": "Transfert vers SuiviProf",
