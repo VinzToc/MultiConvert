@@ -6,12 +6,12 @@ Publiée sur https://vinztoc.github.io/MultiConvert/ (GitHub Pages, branche `mai
 
 ## Fonctions
 - **Conversions guidées** (sans formule à écrire) : temps → vitesse, temps → allure, distance en un temps fixe → vitesse (test 6 min, Cooper), palier → vitesse (navette 20 m), vitesse → allure, VMA → temps de passage, formule a × valeur + b. Modèles « en un geste ».
-- **Barèmes de notation** : performance (temps, distance, vitesse, nombre) → note, par paliers ou progressifs, note sur N, arrondi, tables filles / garçons. Générateur de table régulière, collage depuis un tableur, tri.
+- **Barèmes de notation** : performance (temps, distance, vitesse, nombre) → note, par paliers ou progressifs, note sur N, arrondi, tables filles / garçons et table « adapté » (élèves à besoins particuliers). Générateur de table régulière, collage depuis un tableur, tri.
 - **Testeur** : une valeur ou une liste, courbe du barème.
 - **Partage** : export .json d'un modèle (`{app:'multiconvert', type:'modele', v:1, modele}`) ou de tous (`type:'modeles', list`), import (un modèle déjà présent n'est remplacé que par une version plus récente, champ `maj`).
 
 ## Moteur commun
-`mc-core.js` : moteur de conversion, **fichier identique** dans MultiConvert et SuiviProf (à copier tel quel dans les deux dépôts à chaque modification).
+`mc-core.js` (v1.1, barème adapté : table `rows.A`, `bareme.adapte`, `MC.apply(m, x, {sexe, adapte})`) : moteur de conversion, **fichier identique** dans MultiConvert et SuiviProf (à copier tel quel dans les deux dépôts à chaque modification).
 Stockage partagé (même adresse vinztoc.github.io) : `localStorage` « multiconvert_v1 » = `{v:1, maj, list:[modèles]}`.
 
 ## Dans SuiviProf

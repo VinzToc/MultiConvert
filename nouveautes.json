@@ -1,5 +1,16 @@
 [
  {
+  "v": "1.1.0",
+  "date": "2026-12-02",
+  "titre": "Barème adapté",
+  "items": [
+   "Un barème peut maintenant avoir une table « Adapté », en plus de la table générale ou des tables filles / garçons : case « Ajouter un barème adapté » dans l'éditeur.",
+   "La table adaptée est commune aux filles et aux garçons. Elle est créée à partir de la table existante, à ajuster ; le générateur, le collage depuis un tableur et la copie entre tables fonctionnent aussi pour elle.",
+   "Le testeur et la courbe du barème affichent la table adaptée (en vert).",
+   "Dans SuiviProf (colonne « 🔁 Conversion »), on coche les élèves qui relèvent du barème adapté ; les autres sont notés avec la table normale."
+  ]
+ },
+ {
   "v": "1.0.1",
   "date": "2026-12-01",
   "titre": "Nouveau logo",

@@ -87,6 +87,7 @@ legend{font:800 .74rem var(--sys);letter-spacing:.12em;text-transform:uppercase;
 .seg button{border:0;background:none;padding:0 14px;min-height:38px;cursor:pointer;font-weight:800;border-radius:10px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--gB);color:#fff}
 .seg button.f[aria-pressed=true]{background:var(--gY);color:var(--dark)}
+.seg button.a[aria-pressed=true]{background:linear-gradient(135deg,#5ef0a0,#17a85c);color:#04210f}
 .pill{display:inline-block;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--gY);color:var(--dark)}
 .pill.b{background:var(--gB);color:#fff}
 .empty{text-align:center;padding:40px 16px}
@@ -162,6 +163,10 @@ const uid=()=>'mc'+Math.random().toString(36).slice(2,9);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const nrm=v=>String(v??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const SEXE={G:'Garçons',F:'Filles'};
+/* tables d'un barème : T (unique) ou G / F, plus A (barème adapté, commun filles et garçons) */
+const TAB={T:'Barème',G:'Garçons',F:'Filles',A:'Adapté'},TAB1={T:'élève',G:'garçon',F:'fille',A:'barème adapté'},TCOL={T:'#ffcc1a',G:'#3d8bff',F:'#ffcc1a',A:'#3ddc84'};
+const KEYS=b=>(b.sexe?['G','F']:['T']).concat(b.adapte?['A']:[]);
+const tabCls=k=>k==='F'||k==='T'?'f':k==='A'?'a':'';
 
 /* ---------- stockage ---------- */
 function load(){S.list=MC.list()}
@@ -176,10 +181,10 @@ function seed(){
 const decOf=v=>Math.abs(v-Math.round(v))<1e-6?0:Math.abs(v*10-Math.round(v*10))<1e-6?1:2;
 const perfTxt=(t,v)=>v==null?'':t==='temps'?MC.fmtT(v,decOf(v)).replace(/ s$/,''):String(v).replace('.',',');
 const numTxt=v=>v==null?'':String(v).replace('.',',');
-function draft(m){m=MC.clean(m);const b=m.bareme||{in:'nombre',dir:'max',mode:'palier',sur:20,pas:0.5,sexe:false,rows:{T:[],F:[],G:[]}};
+function draft(m){m=MC.clean(m);const b=m.bareme||{in:'nombre',dir:'max',mode:'palier',sur:20,pas:0.5,sexe:false,adapte:false,rows:{T:[],F:[],G:[],A:[]}};
  const it=b.in,R=k=>(b.rows[k]||[]).map(r=>[perfTxt(it,r[0]),numTxt(r[1])]);
  return{id:m.id,nom:m.nom,desc:m.desc||'',kind:m.kind,preset:m.preset||'t2v',p:Object.assign({},m.p||{}),in:m.in||'nombre',
-  b:{in:b.in,dir:b.dir,mode:b.mode,sur:numTxt(b.sur),pas:String(b.pas),sexe:b.sexe,rows:{T:R('T'),F:R('F'),G:R('G')}},tab:b.sexe?'G':'T',
+  b:{in:b.in,dir:b.dir,mode:b.mode,sur:numTxt(b.sur),pas:String(b.pas),sexe:b.sexe,adapte:!!b.adapte,rows:{T:R('T'),F:R('F'),G:R('G'),A:R('A')}},tab:b.sexe?'G':'T',
   gen:{lo:'',hi:'',nlo:'0',nhi:numTxt(b.sur||20),st:'1'},paste:''}}
 function newDraft(kind,preset){
  if(kind==='bareme')return draft({id:uid(),kind:'bareme',nom:'Nouveau barème',bareme:{in:'temps',dir:'min',mode:'palier',sur:20,pas:0.5,sexe:false,rows:{T:[],F:[],G:[]}}});
@@ -187,7 +192,7 @@ function newDraft(kind,preset){
 const rowsOk=(t,R)=>R.map(r=>[MC.parseIn(t,r[0]),MC.N(r[1])]).filter(r=>r[0]!=null&&r[1]!=null);
 function toModel(d){if(!d)return null;const o={id:d.id,nom:d.nom.trim()||'Modèle',desc:d.desc.trim(),kind:d.kind,maj:Date.now()};
  if(d.kind==='preset'){o.preset=d.preset;o.p=d.p;o.in=d.in}
- else{const b=d.b;o.bareme={in:b.in,dir:b.dir,mode:b.mode,sur:MC.N(b.sur)||20,pas:MC.N(b.pas)??0,sexe:b.sexe,rows:{T:rowsOk(b.in,b.rows.T),F:rowsOk(b.in,b.rows.F),G:rowsOk(b.in,b.rows.G)}}}
+ else{const b=d.b;o.bareme={in:b.in,dir:b.dir,mode:b.mode,sur:MC.N(b.sur)||20,pas:MC.N(b.pas)??0,sexe:b.sexe,adapte:b.adapte,rows:{T:rowsOk(b.in,b.rows.T),F:rowsOk(b.in,b.rows.F),G:rowsOk(b.in,b.rows.G),A:rowsOk(b.in,b.rows.A||[])}}}
  return MC.clean(o)}
 const setPath=(o,p,v)=>{const k=p.split('.');let x=o;for(let i=0;i<k.length-1;i++)x=x[k[i]];x[k[k.length-1]]=v};
 
@@ -197,32 +202,34 @@ const kindPill=m=>m.kind==='bareme'?'<span class="pill">Barème</span>':'<span c
 function flash(t){S.flash=t;render();clearTimeout(flash.t);flash.t=setTimeout(()=>{S.flash='';render()},2600)}
 function dl(name,obj){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){}}
 const fileOf=m=>({app:'multiconvert',type:'modele',v:1,modele:m});
-function rowCount(m){if(m.kind!=='bareme')return'';const r=m.bareme.rows;return m.bareme.sexe?`${r.G.length} seuil(s) garçons · ${r.F.length} seuil(s) filles`:`${r.T.length} seuil(s)`}
+function rowCount(m){if(m.kind!=='bareme')return'';const r=m.bareme.rows;return (m.bareme.sexe?`${r.G.length} seuil(s) garçons · ${r.F.length} seuil(s) filles`:`${r.T.length} seuil(s)`)+(m.bareme.adapte?` · ${(r.A||[]).length} seuil(s) adapté`:'')}
+/* table vide parmi celles attendues */
+const missingTab=b=>KEYS(b).find(k=>!(b.rows[k]||[]).length);
 
 /* graphique du barème : note en fonction de la performance */
-function chart(m){if(!m||m.kind!=='bareme')return'';const b=m.bareme,K=b.sexe?['G','F']:['T'],sur=b.sur||20;
+function chart(m){if(!m||m.kind!=='bareme')return'';const b=m.bareme,K=KEYS(b),sur=b.sur||20;
  const xs=K.flatMap(k=>b.rows[k].map(r=>r[0]));if(xs.length<1)return '<p class="small muted">Ajoutez des seuils pour voir la courbe du barème.</p>';
  let lo=Math.min(...xs),hi=Math.max(...xs);if(hi===lo){lo-=1;hi+=1}const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
  const W=360,H=200,L=34,B=26,T=10,R=10,X=x=>L+(x-lo)/(hi-lo)*(W-L-R),Y=y=>H-B-(y/sur)*(H-B-T);
- const col={G:'#3d8bff',F:'#ffcc1a',T:'#ffcc1a'};
+ const col=TCOL;
  const lines=K.map(k=>{const pts=[];for(let i=0;i<=160;i++){const x=lo+(hi-lo)*i/160,y=MC.noteOf(b,x,k==='T'?'':k);if(y!=null)pts.push(X(x).toFixed(1)+','+Y(y).toFixed(1))}
   return `<polyline points="${pts.join(' ')}" fill="none" stroke="${col[k]}" stroke-width="2.6" stroke-linejoin="round"/>`+b.rows[k].map(r=>`<circle cx="${X(r[0]).toFixed(1)}" cy="${Y(r[1]).toFixed(1)}" r="3.4" fill="${col[k]}"/>`).join('')}).join('');
  const grid=[0,.25,.5,.75,1].map(f=>`<line x1="${L}" x2="${W-R}" y1="${Y(sur*f)}" y2="${Y(sur*f)}" stroke="rgba(255,255,255,.1)"/><text x="${L-6}" y="${Y(sur*f)+4}" text-anchor="end" font-size="10" fill="rgba(238,243,255,.6)">${MC.fmt(m,sur*f).replace(/ \/.*/,'')}</text>`).join('');
  const xl=`<text x="${L}" y="${H-8}" font-size="10" fill="rgba(238,243,255,.6)">${esc(MC.fmtIn(b.in,lo))}</text><text x="${W-R}" y="${H-8}" text-anchor="end" font-size="10" fill="rgba(238,243,255,.6)">${esc(MC.fmtIn(b.in,hi))}</text><text x="${(L+W-R)/2}" y="${H-8}" text-anchor="middle" font-size="10" fill="rgba(238,243,255,.45)">${esc(MC.IN[b.in].l.toLowerCase())}</text>`;
- return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe du barème : note en fonction de la performance">${grid}${xl}${lines}</svg>${b.sexe?`<div class="legend"><span><i style="background:#3d8bff"></i>Garçons</span><span><i style="background:#ffcc1a"></i>Filles</span></div>`:''}</div>`}
+ return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe du barème : note en fonction de la performance">${grid}${xl}${lines}</svg>${K.length>1?`<div class="legend">${K.map(k=>`<span><i style="background:${TCOL[k]}"></i>${TAB[k]}</span>`).join('')}</div>`:''}</div>`}
 
 /* testeur : une valeur, ou une liste (une valeur par ligne) */
-function tester(m){if(!m)return '<p class="err">Modèle incomplet : vérifiez les réglages.</p>';const t=MC.inType(m),sx=m.kind==='bareme'&&m.bareme.sexe;
+function tester(m){if(!m)return '<p class="err">Modèle incomplet : vérifiez les réglages.</p>';const t=MC.inType(m),K=m.kind==='bareme'?KEYS(m.bareme):[],sx=K.length>1;if(sx&&!K.includes(S.sx))S.sx=K[0];
  return `<div class="card" style="display:grid;gap:12px"><h3>🧪 Tester</h3>
  <div class="row" style="align-items:end"><label class="f" style="flex:1 1 160px">${esc(inLab(t))}<input type="text" id="tv" inputmode="${t==='temps'?'text':'decimal'}" placeholder="ex : ${esc(MC.IN[t].ex)}" value="${esc(S.tv)}" autocomplete="off"></label>
- ${sx?`<div class="seg" role="group" aria-label="Table"><button type="button" data-act="sx" data-k="G" aria-pressed="${S.sx==='G'}">Garçon</button><button type="button" class="f" data-act="sx" data-k="F" aria-pressed="${S.sx==='F'}">Fille</button></div>`:''}</div>
+ ${sx?`<div class="seg" role="group" aria-label="Table">${K.map(k=>`<button type="button" class="${tabCls(k)}" data-act="sx" data-k="${k}" aria-pressed="${S.sx===k}">${k==='T'?'Général':TAB[k]}</button>`).join('')}</div>`:''}</div>
  <div class="res" id="tres"></div>
  <details class="tool" ${S.tl?'open':''}><summary>Tester toute une liste</summary><label class="f">Une valeur par ligne<textarea id="tl" placeholder="${esc(MC.IN[t].ex)}">${esc(S.tl)}</textarea></label><div id="tlr" style="margin-top:10px"></div></details>
  ${chart(m)}</div>`}
 function curModel(){return S.view==='edit'?toModel(S.ed):S.list.find(m=>m.id===S.testId)}
-function updTest(){const m=curModel(),r=$('#tres');if(!r||!m)return;const t=MC.inType(m),ctx={sexe:S.sx};
+function updTest(){const m=curModel(),r=$('#tres');if(!r||!m)return;const t=MC.inType(m),ctx={sexe:S.sx==='A'||S.sx==='T'?'':S.sx,adapte:S.sx==='A'},K=m.kind==='bareme'?KEYS(m.bareme):[];
  const x=MC.parseIn(t,S.tv),y=x==null?null:MC.apply(m,x,ctx);
- r.innerHTML=`<small>Résultat</small><b class="${y==null?'none':''}">${y==null?'—':esc(MC.fmt(m,y))}</b><span>${S.tv.trim()?(x==null?'Valeur non reconnue'+(t==='temps'?' (exemple : 3:56.2 ou 236,2)':''):esc(MC.fmtIn(t,x))+(m.kind==='bareme'&&m.bareme.sexe?' · '+(S.sx==='F'?'fille':'garçon'):'')+(y==null?' · hors du modèle':'')):'Saisissez une valeur'}</span>`;
+ r.innerHTML=`<small>Résultat</small><b class="${y==null?'none':''}">${y==null?'—':esc(MC.fmt(m,y))}</b><span>${S.tv.trim()?(x==null?'Valeur non reconnue'+(t==='temps'?' (exemple : 3:56.2 ou 236,2)':''):esc(MC.fmtIn(t,x))+(K.length>1&&K.includes(S.sx)?' · '+TAB1[S.sx]:'')+(y==null?' · hors du modèle':'')):'Saisissez une valeur'}</span>`;
  const L=$('#tlr');if(L){const lines=S.tl.split(/\n/).map(s=>s.trim()).filter(Boolean);
   L.innerHTML=lines.length?`<table><thead><tr><th>Valeur</th><th>Résultat</th></tr></thead><tbody>${lines.map(s=>{const v=MC.parseIn(t,s),o=v==null?null:MC.apply(m,v,ctx);return `<tr><td>${esc(v==null?s+' ?':MC.fmtIn(t,v))}</td><td class="r">${o==null?'—':esc(MC.fmt(m,o))}</td></tr>`}).join('')}</tbody></table>`:''}}
 
@@ -251,15 +258,15 @@ function viewTester(){if(!S.list.length)return `<section class="hero"><p class="
  <div class="ed"><div style="display:grid;gap:14px"><label class="f">Modèle<select id="tsel">${S.list.map(x=>`<option value="${esc(x.id)}" ${x.id===m.id?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></label>
  <div class="card mc">${kindPill(m)}<h3>${esc(m.nom)}</h3><div class="ds">${esc(MC.describe(m))}</div>${m.desc?`<div class="small">${esc(m.desc)}</div>`:''}${m.kind==='bareme'?baremeRecap(m):''}<div class="row"><button class="btn sm" data-act="edit" data-id="${esc(m.id)}">Modifier</button></div></div></div>
  <div class="side">${tester(m)}</div></div>`}
-function baremeRecap(m){const b=m.bareme,K=b.sexe?['G','F']:['T'];
+function baremeRecap(m){const b=m.bareme,K=KEYS(b);
  return `<div class="small muted">${b.mode==='lin'?'Progressif : note calculée entre deux seuils':'Par paliers : note du dernier seuil atteint'} · meilleure performance = la plus ${b.dir==='min'?'petite':'grande'}${b.pas?` · arrondi à ${String(b.pas).replace('.',',')} pt`:''}</div>
- <div class="g2">${K.map(k=>`<table><thead><tr><th>${k==='T'?'Performance':SEXE[k]}</th><th>Note</th></tr></thead><tbody>${b.rows[k].slice().sort((a,c)=>b.dir==='min'?a[0]-c[0]:c[0]-a[0]).map(r=>`<tr><td>${esc(MC.fmtIn(b.in,r[0]))}</td><td>${esc(String(r[1]).replace('.',','))}</td></tr>`).join('')||'<tr><td colspan="2" class="muted">vide</td></tr>'}</tbody></table>`).join('')}</div>`}
+ <div class="g2">${K.map(k=>`<table><thead><tr><th>${k==='T'?'Performance':TAB[k]}</th><th>Note</th></tr></thead><tbody>${b.rows[k].slice().sort((a,c)=>b.dir==='min'?a[0]-c[0]:c[0]-a[0]).map(r=>`<tr><td>${esc(MC.fmtIn(b.in,r[0]))}</td><td>${esc(String(r[1]).replace('.',','))}</td></tr>`).join('')||'<tr><td colspan="2" class="muted">vide</td></tr>'}</tbody></table>`).join('')}</div>`}
 
 function viewPartager(){return `<section class="hero"><p class="kick">Partager</p><h1 class="title">Exporter, importer, utiliser</h1><p class="lead">Un modèle s'échange sous forme de petit fichier .json : à déposer dans la bibliothèque VinzNeuron, à envoyer à un collègue ou à importer sur un autre appareil.</p></section>
  <div class="grid">
  <div class="card mc"><h3>⬇ Exporter</h3><p class="small muted" style="margin:0">Tous vos modèles dans un seul fichier (${S.list.length} modèle${S.list.length>1?'s':''}). Pour un seul modèle : bouton « ⬇ .json » de sa carte.</p><div class="row"><button class="btn pri" data-act="expall" ${S.list.length?'':'disabled'}>Exporter tous les modèles</button></div></div>
  <div class="card mc"><h3>⬆ Importer</h3><p class="small muted" style="margin:0">Un ou plusieurs fichiers .json de MultiConvert. Un modèle déjà présent est remplacé seulement si le fichier en contient une version plus récente.</p><div class="row"><button class="btn blue" data-act="import">Choisir des fichiers</button></div></div>
- <div class="card mc"><h3>📒 Dans SuiviProf</h3><p class="small muted" style="margin:0">Dans une séance : ＋ colonne → « 🔁 Conversion MultiConvert », choix du modèle et de la colonne source (temps, distance…). Le modèle est copié dans la colonne ; après une modification ici, le bouton « Appliquer la version à jour » de la colonne la met à jour. Un barème peut compter dans la moyenne, avec un coefficient ; le sexe des élèves vient du portail MesAppsEPS Prof (colonne Sexe de l'export Pronote).</p><div class="row"><a class="btn" href="${SUIVIPROF}" target="_blank" rel="noopener">Ouvrir SuiviProf</a></div></div>
+ <div class="card mc"><h3>📒 Dans SuiviProf</h3><p class="small muted" style="margin:0">Dans une séance : ＋ colonne → « 🔁 Conversion MultiConvert », choix du modèle et de la colonne source (temps, distance…). Le modèle est copié dans la colonne ; après une modification ici, le bouton « Appliquer la version à jour » de la colonne la met à jour. Un barème peut compter dans la moyenne, avec un coefficient ; s'il a une table « adapté », on coche dans la colonne les élèves qui en relèvent. Le sexe des élèves vient du portail MesAppsEPS Prof (colonne Sexe de l'export Pronote).</p><div class="row"><a class="btn" href="${SUIVIPROF}" target="_blank" rel="noopener">Ouvrir SuiviProf</a></div></div>
  <div class="card mc"><h3>Unités</h3><p class="small muted" style="margin:0">Temps en minutes:secondes (3:56.2) ou en secondes (236,2) · distance en mètres · vitesse en km/h · palier, points ou répétitions : nombre simple.</p></div>
  </div>`}
 
@@ -272,7 +279,7 @@ function viewEdit(){const d=S.ed,m=toModel(d);
   h+=`<fieldset><legend>Type de conversion</legend><div class="choices">${PG.map(([k,p])=>`<label class="choice"><input type="radio" name="preset" value="${k}" data-f="preset" data-rr ${k===d.preset?'checked':''}><span class="ch-g">${esc(p.g)}</span><span class="ch-t">${esc(p.l)}</span><span class="ch-s">${esc(p.d)}</span></label>`).join('')}</div></fieldset>
   <fieldset><legend>Réglages</legend>${P.in==='*'?`<label class="f">Valeur d'entrée<select data-f="in" data-rr>${Object.keys(MC.IN).map(k=>`<option value="${k}" ${d.in===k?'selected':''}>${esc(inLab(k))}</option>`).join('')}</select></label>`:`<p class="qlab">Entrée : ${esc(inLab(P.in))}</p>`}
   ${P.ps.map(q=>`<label class="f">${esc(q.l)}${q.opt?`<select data-f="p.${q.k}">${Object.entries(q.opt).map(([k,v])=>`<option value="${k}" ${String(d.p[q.k])===k?'selected':''}>${esc(v)}</option>`).join('')}</select>`:`<input type="text" data-f="p.${q.k}" value="${esc(d.p[q.k]??'')}" ${q.text||q.time?'':'inputmode="decimal"'} placeholder="${esc(q.v)}">`}</label>`).join('')||'<p class="small muted full" style="margin:0">Aucun réglage nécessaire.</p>'}</fieldset>`}
- else{const b=d.b,K=b.sexe?['G','F']:['T'];if(!K.includes(d.tab))d.tab=K[0];const R=b.rows[d.tab],t=b.in;
+ else{const b=d.b,K=KEYS(b);if(!K.includes(d.tab))d.tab=K[0];const R=b.rows[d.tab],t=b.in;
   h+=`<fieldset><legend>Performance notée</legend>
   <label class="f">Type de performance<select data-f="b.in" data-rr>${Object.keys(MC.IN).map(k=>`<option value="${k}" ${b.in===k?'selected':''}>${esc(inLab(k))}</option>`).join('')}</select></label>
   <label class="f">La meilleure performance est…<select data-f="b.dir" data-rr><option value="max" ${b.dir==='max'?'selected':''}>la plus grande (distance, vitesse, points…)</option><option value="min" ${b.dir==='min'?'selected':''}>la plus petite (temps de course…)</option></select></label>
@@ -281,9 +288,11 @@ function viewEdit(){const d=S.ed,m=toModel(d);
   <p class="qlab">Calcul de la note</p><div class="choices">
    <label class="choice"><input type="radio" name="mode" value="palier" data-f="b.mode" data-rr ${b.mode!=='lin'?'checked':''}><span class="ch-t">Par paliers</span><span class="ch-s">La note du dernier seuil atteint. Ex. : 12 pts à partir de 13 km/h, 14 pts à partir de 14 km/h → 13,8 km/h = 12.</span></label>
    <label class="choice"><input type="radio" name="mode" value="lin" data-f="b.mode" data-rr ${b.mode==='lin'?'checked':''}><span class="ch-t">Progressif</span><span class="ch-s">Note calculée entre deux seuils, puis arrondie. Ex. : 13,5 km/h, à mi-chemin entre 13 (12 pts) et 14 (14 pts) = 13.</span></label></div>
-  <label class="chk full"><input type="checkbox" data-f="b.sexe" data-rr ${b.sexe?'checked':''}> Tables différentes pour les filles et les garçons</label></fieldset>
+  <label class="chk full"><input type="checkbox" data-f="b.sexe" data-rr ${b.sexe?'checked':''}> Tables différentes pour les filles et les garçons</label>
+  <label class="chk full"><input type="checkbox" data-f="b.adapte" data-rr ${b.adapte?'checked':''}> Ajouter un barème adapté (élèves à besoins particuliers, aptitude partielle…)</label>
+  ${b.adapte?'<p class="small muted full" style="margin:-6px 0 0">Une table « Adapté », commune aux filles et aux garçons. Dans SuiviProf, vous cochez dans la colonne les élèves qui en relèvent ; les autres sont notés avec la table normale.</p>':''}</fieldset>
   <fieldset><legend>Table de cotation</legend><div class="full" style="display:grid;gap:12px">
-  ${b.sexe?`<div class="row"><div class="seg" role="group" aria-label="Table"><button type="button" data-act="etab" data-k="G" aria-pressed="${d.tab==='G'}">Garçons (${b.rows.G.length})</button><button type="button" class="f" data-act="etab" data-k="F" aria-pressed="${d.tab==='F'}">Filles (${b.rows.F.length})</button></div><button class="btn sm" data-act="copytab">Copier vers ${d.tab==='G'?'filles':'garçons'}</button></div>`:''}
+  ${K.length>1?`<div class="row"><div class="seg" role="group" aria-label="Table">${K.map(k=>`<button type="button" class="${tabCls(k)}" data-act="etab" data-k="${k}" aria-pressed="${d.tab===k}">${TAB[k]} (${b.rows[k].length})</button>`).join('')}</div>${K.filter(k=>k!==d.tab).map(k=>`<button class="btn sm" data-act="copytab" data-k="${k}">Copier vers « ${TAB[k].toLowerCase()} »</button>`).join('')}</div>`:''}
   <div class="tb"><div class="tr hd"><span>#</span><span>${esc(inLab(t))}</span><span>Note /${esc(b.sur||20)}</span><span></span></div>
   ${R.map((r,i)=>`<div class="tr"><span class="n">${i+1}</span><input type="text" data-row="${i}" data-c="0" value="${esc(r[0])}" ${t==='temps'?'':'inputmode="decimal"'} placeholder="${esc(MC.IN[t].ex)}" aria-label="Performance ${i+1}" class="${r[0]!==''&&MC.parseIn(t,r[0])==null?'bad':''}"><input type="text" inputmode="decimal" data-row="${i}" data-c="1" value="${esc(r[1])}" aria-label="Note ${i+1}" class="${r[1]!==''&&MC.N(r[1])==null?'bad':''}"><button class="x" data-act="rmrow" data-i="${i}" aria-label="Supprimer la ligne ${i+1}">✕</button></div>`).join('')||'<p class="small muted" style="margin:4px 0">Table vide : ajoutez des lignes, générez une table ou collez-la depuis un tableur.</p>'}</div>
   <div class="row"><button class="btn sm" data-act="addrow">＋ Ligne</button><button class="btn sm" data-act="sortrows" ${R.length>1?'':'disabled'}>Trier</button>${R.length?'<button class="btn sm hot" data-act="clearrows">Vider la table</button>':''}</div>
@@ -291,14 +300,15 @@ function viewEdit(){const d=S.ed,m=toModel(d);
    <label class="f">Perf. pour la note basse<input type="text" data-f="gen.lo" value="${esc(d.gen.lo)}" placeholder="${esc(MC.IN[t].ex)}"></label><label class="f">Perf. pour la note haute<input type="text" data-f="gen.hi" value="${esc(d.gen.hi)}" placeholder="${esc(MC.IN[t].ex)}"></label>
    <label class="f">Note basse<input type="text" inputmode="decimal" data-f="gen.nlo" value="${esc(d.gen.nlo)}"></label><label class="f">Note haute<input type="text" inputmode="decimal" data-f="gen.nhi" value="${esc(d.gen.nhi)}"></label>
    <label class="f">Écart entre deux notes<input type="text" inputmode="decimal" data-f="gen.st" value="${esc(d.gen.st)}"></label></div>
-   <p class="small muted">Les performances sont réparties régulièrement entre les deux extrêmes. La table ${b.sexe?'« '+SEXE[d.tab].toLowerCase()+' » ':''}est remplacée.</p><button class="btn sm pri" data-act="gen">Générer</button></details>
-  <details class="tool"><summary>📋 Coller depuis un tableur</summary><label class="f">Deux colonnes : performance puis note (une ligne par seuil)<textarea data-f="paste" placeholder="${esc(MC.IN[t].ex)}&#9;12">${esc(d.paste)}</textarea></label><p class="small muted">Copiez les deux colonnes dans Excel ou LibreOffice puis collez ici. La table ${b.sexe?'« '+SEXE[d.tab].toLowerCase()+' » ':''}est remplacée.</p><button class="btn sm pri" data-act="paste">Remplacer la table</button></details>
+   <p class="small muted">Les performances sont réparties régulièrement entre les deux extrêmes. La table ${K.length>1?'« '+TAB[d.tab].toLowerCase()+' » ':''}est remplacée.</p><button class="btn sm pri" data-act="gen">Générer</button></details>
+  <details class="tool"><summary>📋 Coller depuis un tableur</summary><label class="f">Deux colonnes : performance puis note (une ligne par seuil)<textarea data-f="paste" placeholder="${esc(MC.IN[t].ex)}&#9;12">${esc(d.paste)}</textarea></label><p class="small muted">Copiez les deux colonnes dans Excel ou LibreOffice puis collez ici. La table ${K.length>1?'« '+TAB[d.tab].toLowerCase()+' » ':''}est remplacée.</p><button class="btn sm pri" data-act="paste">Remplacer la table</button></details>
   </div></fieldset>`}
  h+=`</div><div class="side" id="side">${tester(m)}</div></div>
  <div class="sum"><p id="sumtxt">${sumTxt(m)}</p><div class="row"><button class="btn" data-act="cancel">Annuler</button>${m?`<button class="btn" data-act="expdraft" title="Télécharger ce modèle (.json)">⬇ .json</button>`:''}<button class="btn pri" data-act="savemodel">Enregistrer</button></div></div>`;
  return h}
 function sumTxt(m){if(!m)return '<span>Modèle incomplet</span>';if(m.kind!=='bareme')return `<span>${esc(m.nom)}</span> · ${esc(MC.describe(m))}`;
- const b=m.bareme,n=b.sexe?Math.min(b.rows.G.length,b.rows.F.length):b.rows.T.length;return `<span>${esc(m.nom)}</span> · ${esc(rowCount(m))}${n?'':' · <span class="err">table à compléter</span>'}`}
+ const b=m.bareme,miss=missingTab(b);return `<span>${esc(m.nom)}</span> · ${esc(rowCount(m))}${miss?` · <span class="err">table ${K1(b,miss)} à compléter</span>`:''}`}
+const K1=(b,k)=>KEYS(b).length>1?'« '+TAB[k].toLowerCase()+' »':'';
 
 function render(){
  let body;if(S.view==='edit'&&S.ed)body=viewEdit();else body=S.tab==='tester'?viewTester():S.tab==='partager'?viewPartager():viewModeles();
@@ -325,7 +335,7 @@ const act={
  import(){const f=$('#file');f.value='';f.click()},
  cancel(){if(!leaveEdit())return;S.view='home';S.ed=null;render()},
  savemodel(){const m=toModel(S.ed);if(!m){flash('Modèle incomplet');return}
-  if(m.kind==='bareme'){const b=m.bareme,ok=b.sexe?b.rows.G.length&&b.rows.F.length:b.rows.T.length;if(!ok){flash(b.sexe?'Complétez la table des filles et celle des garçons':'Ajoutez au moins un seuil à la table');return}}
+  if(m.kind==='bareme'){const b=m.bareme,miss=missingTab(b);if(miss){S.ed.tab=miss;render();flash(KEYS(b).length>1?'Complétez la table « '+TAB[miss].toLowerCase()+' »':'Ajoutez au moins un seuil à la table');return}}
   const old=byId(m.id);if(old&&JSON.stringify(Object.assign({},old,{maj:0}))===JSON.stringify(Object.assign({},m,{maj:0})))m.maj=old.maj;
   storeModel(m);S.view='home';S.tab='modeles';S.ed=null;flash('Modèle enregistré');scrollTo(0,0)},
  sx(e){S.sx=e.dataset.k;render()},
@@ -334,7 +344,7 @@ const act={
  rmrow(e){S.ed.b.rows[S.ed.tab].splice(+e.dataset.i,1);render()},
  clearrows(e){if(!e.dataset.ok){e.dataset.ok=1;e.textContent='Confirmer ?';return}S.ed.b.rows[S.ed.tab]=[];render()},
  sortrows(){const b=S.ed.b,t=b.in;b.rows[S.ed.tab].sort((x,y)=>{const a=MC.parseIn(t,x[0]),c=MC.parseIn(t,y[0]);return a==null?1:c==null?-1:b.dir==='min'?a-c:c-a});render()},
- copytab(){const d=S.ed,to=d.tab==='G'?'F':'G';d.b.rows[to]=clone(d.b.rows[d.tab]);d.tab=to;render();flash('Table copiée : ajustez les valeurs')},
+ copytab(e){const d=S.ed,to=e.dataset.k;if(!to||to===d.tab)return;d.b.rows[to]=clone(d.b.rows[d.tab]);d.tab=to;render();flash('Table copiée : ajustez les valeurs')},
  gen(){const d=S.ed,b=d.b,t=b.in,g=d.gen,lo=MC.parseIn(t,g.lo),hi=MC.parseIn(t,g.hi),nlo=MC.N(g.nlo),nhi=MC.N(g.nhi),st=MC.N(g.st);
   if(lo==null||hi==null||nlo==null||nhi==null||!(st>0)||nhi<=nlo){flash('Vérifiez les valeurs du générateur');return}
   const R=[],n=Math.round((nhi-nlo)/st);if(n>200){flash('Trop de lignes : augmentez l\'écart entre deux notes');return}
@@ -362,7 +372,8 @@ document.addEventListener('change',e=>{const t=e.target;
  if(!S.ed||S.view!=='edit'||!t.dataset.f)return;const f=t.dataset.f,d=S.ed;
  const v=t.type==='checkbox'?t.checked:t.value;
  if(f==='preset'){const P=MC.PRESETS[v],old=MC.PRESETS[d.preset];d.preset=v;d.p={};P.ps.forEach(q=>d.p[q.k]=q.v);if(!d.nom.trim()||d.nom===old.l)d.nom=P.l;S.tv='';render();return}
- if(f==='b.in'){const b=d.b,old=b.in;['T','F','G'].forEach(k=>{b.rows[k]=b.rows[k].map(r=>{const x=MC.parseIn(old,r[0]);return[x==null?r[0]:perfTxt(v,x),r[1]]})});b.in=v;b.dir=v==='temps'?'min':'max';S.tv='';render();return}
+ if(f==='b.in'){const b=d.b,old=b.in;['T','F','G','A'].forEach(k=>{b.rows[k]=b.rows[k].map(r=>{const x=MC.parseIn(old,r[0]);return[x==null?r[0]:perfTxt(v,x),r[1]]})});b.in=v;b.dir=v==='temps'?'min':'max';S.tv='';render();return}
+ if(f==='b.adapte'){const b=d.b;b.adapte=v;b.rows.A=b.rows.A||[];if(v&&!b.rows.A.length)b.rows.A=clone(b.rows[b.sexe?'G':'T']);d.tab=v?'A':(b.sexe?'G':'T');render();if(v)flash('Table « adapté » créée à partir de la table '+(b.sexe?'garçons':'normale')+' : ajustez les valeurs');return}
  if(f==='b.sexe'){const b=d.b;b.sexe=v;if(v&&!b.rows.G.length&&!b.rows.F.length){b.rows.G=clone(b.rows.T);b.rows.F=clone(b.rows.T)}if(!v&&!b.rows.T.length)b.rows.T=clone(b.rows.G.length?b.rows.G:b.rows.F);d.tab=v?'G':'T';render();return}
  setPath(d,f,v);if(t.dataset.rr!=null)render();else refreshSide()});
 function refreshSide(){const m=toModel(S.ed),s=$('#side');if(s){const tv=document.activeElement&&document.activeElement.id==='tv';s.innerHTML=tester(m);if(tv)$('#tv')?.focus()}
