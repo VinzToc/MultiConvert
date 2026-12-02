@@ -131,6 +131,9 @@ legend{font:800 .74rem var(--sys);letter-spacing:.12em;text-transform:uppercase;
 tr.rk{cursor:pointer}tr.rk:hover td{background:rgba(255,255,255,.05)}tr.rk.on td{background:rgba(61,139,255,.2)}
 @media(max-width:600px){.ev{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px}.mk-p{font-size:12.5px}.mk-n{font-size:15px}.nd-p{font-size:15px;padding:2px 6px}.nd-n{font-size:16px;padding:2px 6px}.ev .res b{font-size:40px}.ev-who{font-size:.92rem}}
 @media(max-width:380px){.ev{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+dialog.dlg{width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);overflow:auto;border:1px solid var(--line);border-radius:22px;padding:20px;background:#0f1d38;color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.6)}
+dialog.dlg::backdrop{background:rgba(3,8,20,.7);backdrop-filter:blur(4px)}
+dialog.dlg h3{margin-bottom:10px}dialog.dlg p{margin:6px 0}
 /* éditeur */
 .ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:18px;align-items:start}
 @media(max-width:900px){.ed{grid-template-columns:minmax(0,1fr)}}
@@ -538,7 +541,7 @@ function viewEval(){const B=baremes();
  h+=`<div class="card" style="display:grid;gap:10px;margin-top:16px"><div class="row" style="justify-content:space-between"><h3>Récapitulatif · ${esc(c.classe)} · ${frD(c.date)}</h3><span class="small muted">${N.length} note(s)${moy!=null?' · moyenne '+esc(MC.fmt(m,moy)):''}</span></div>
   <div style="overflow:auto"><table><thead><tr><th>Élève</th>${K.length>1?'<th>Table</th>':''}<th>Performance</th><th>Note</th></tr></thead><tbody>${E.map(x=>{const q=evOf(m.id,c.date,x.id)||{},tq=tabOf(m,x,q),v=noteOfR(m,x,q);
    return `<tr class="rk${x.id===c.eid?' on':''}" data-act="evpick" data-id="${esc(x.id)}"><td>${esc(x.nom.toUpperCase())} ${esc(x.prenom)}</td>${K.length>1?`<td>${tq?TAB[tq]:'?'}</td>`:''}<td>${q.st?`<span class="muted">${esc(q.st)}</span>`:q.x!=null?esc(MC.fmtIn(m.bareme.in,q.x)):''}</td><td class="r">${v!=null?esc(MC.fmt(m,v)):''}</td></tr>`}).join('')}</tbody></table></div>
-  <div class="row"><button class="btn blue sm" data-act="evsave">💾 Enregistrer dans MesAppsEPS Prof</button><button class="btn sm" data-act="evxlsx">⬇ Classeur .xlsx</button></div></div>`;
+  <div class="row"><button class="btn blue sm" data-act="evsave">💾 Enregistrer dans MesAppsEPS Prof</button><button class="btn sm" data-act="evxlsx">⬇ Classeur .xlsx</button><button class="btn sm" data-act="evsp" title="Reporter les performances de la classe à cette date dans la séance correspondante de SuiviProf EPS">➡️ Transférer vers SuiviProf</button></div></div>`;
  return h}
 function selRow(B,m){const c=EV.cur,G=groupes(),cl=Lok&&L.length?classes():[],opt=x=>`<option value="${esc(x)}" ${x===c.classe?'selected':''}>${esc(x||'Sans classe')} (${elevesDe(x).length})</option>`;
  return `<div class="card evsel"><label class="f">Barème<select id="evm">${B.map(x=>`<option value="${esc(x.id)}" ${x.id===m.id?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></label>
@@ -583,10 +586,74 @@ document.addEventListener('change',async ev=>{const t=ev.target;
  else if(t.id==='evload'&&t.files[0]){try{const res=await EPS.importFile(t.files[0]);await loadL();flash(`${L.length} élève(s) disponibles`+(res&&res.add?` (${res.add} ajouté(s))`:''))}catch(err){flash('Fichier non reconnu : '+(err.message||err))}render()}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='evx'){ev.preventDefault();ev.target.blur()}});
 
+/* ═════════ Transfert vers SuiviProf EPS (même principe que CompEval) ═════════
+   Les deux applis sont à la même adresse (vinztoc.github.io) et partagent le stockage du navigateur.
+   MultiConvert écrit dans le carnet SuiviProf (clé SuiviProfEPS_carnet_v1), dans la séance de même date et de même classe ou groupe :
+     - une colonne de performance (Temps, Distance ou Nombre) qui reçoit les valeurs des élèves ;
+     - une colonne « 🔁 Conversion » liée (o.link) : copie du barème, source = la colonne de performance, note comptée dans la moyenne,
+       élèves en barème adapté (o.adapt) et table choisie à la main (o.sx : {id:'F'|'G'}).
+   Sens inverse : une performance saisie dans SuiviProf dans cette colonne est recopiée par SuiviProf dans « multiconvert_eval_v1 »
+   (liste pend) ; MultiConvert l'enregistre ensuite dans MesAppsEPS Prof. */
+const SP_KEY='SuiviProfEPS_carnet_v1',SP_URL='https://vinztoc.github.io/SuiviProf_EPS/';
+const spRead=()=>{try{const j=JSON.parse(localStorage.getItem(SP_KEY));return j&&j.classes?j:null}catch(e){return null}};
+const spUid=()=>Math.random().toString(36).slice(2,9);
+const SP_MARK=[['appel','Appel','Assiduité'],['tenue','Tenue','Tenue'],['dispense','Disp.','Dispense'],['infirmerie','Infirm.','Infirmerie'],['comportement','Comport.','Comportement']];
+const SP_TYPE={temps:['temps','Temps',{}],distance:['distance','Distance',{unite:'m'}],vitesse:['nombre','Vitesse',{unite:'km/h'}],nombre:['nombre','Performance',{}]};
+function spCarnets(SP,ids){const cl=EV.cur.classe,set=new Set();if(SP.classes[cl])set.add(cl);
+ if(!set.size)ids.forEach(id=>{const e=L.find(z=>z.id===id);if(e)[e.classe,...grpOf(e)].forEach(c=>{if(c&&SP.classes[c])set.add(c)})});
+ return[...set].sort((a,b)=>(b===cl)-(a===cl)||cmpFr(a,b))}
+function spOptions(SP,D,ids){const out=[];
+ for(const cl of spCarnets(SP,ids)){const K=SP.classes[cl];
+  for(const c of K.cycles||[])for(const s of c.seances||[])if(s.date===D)out.push({cl,c,s});
+  if(!out.some(o=>o.cl===cl))for(const c of K.cycles||[])if(c.du&&c.au&&c.du<=D&&D<=c.au)out.push({cl,c,s:null})}
+ return out.sort((a,b)=>(!a.s)-(!b.s)||String(a.s?.heure||'').localeCompare(String(b.s?.heure||'')))}
+const cyNm=c=>(c.ca?c.ca+' · ':'')+(c.nom||'Cycle');
+const spLinked=(s,m)=>s&&(s.cols||[]).find(x=>x.type==='conv'&&x.o&&x.o.link&&x.o.m&&x.o.m.id===m.id);
+function spDialog(){const{c,m}=evCur();if(!m)return;const D=c.date,cl=c.classe,E=elevesDe(cl),ids=E.map(e=>e.id);
+ const R=ids.map(id=>evOf(m.id,D,id)).filter(r=>r&&(r.x!=null||r.st)),nP=R.filter(r=>!r.st).length,nSt=R.length-nP;
+ const SP=spRead(),opts=SP&&R.length?spOptions(SP,D,ids):[];let body;
+ if(!R.length)body=`<p>Aucune performance saisie le <b>${frD(D)}</b> pour <b>${esc(cl||'cette classe')}</b> avec ce barème.</p>`;
+ else if(!SP)body=`<p>Aucun carnet SuiviProf EPS n'a été trouvé sur cet appareil.</p><p class="small muted">Ouvrez SuiviProf EPS dans ce même navigateur (depuis MesAppsEPS Prof) et créez le carnet de la classe ou du groupe, puis relancez le transfert.</p>`;
+ else if(!opts.length)body=`<p>Aucune séance le <b>${frD(D)}</b> dans le carnet SuiviProf de <b>${esc(cl)}</b>${spCarnets(SP,ids).length?'':" (ce carnet n'existe pas encore dans SuiviProf)"}.</p><p class="small muted">Générez les séances dans SuiviProf ou créez un cycle couvrant cette date, puis relancez le transfert.</p>`;
+ else body=`<p class="small muted">${nP} performance(s)${nSt?` · ${nSt} absent(s) / dispensé(s)`:''} du ${frD(D)} · ${esc(m.nom)}</p><p style="margin:12px 0 6px"><b>Séance de destination dans SuiviProf :</b></p>
+  <div style="display:grid;gap:8px">${opts.map((o,k)=>{const col=spLinked(o.s,m);
+   return `<label class="choice"><input type="radio" name="spo" value="${k}" ${k===0?'checked':''}><span class="ch-t">${o.s?`${esc(o.cl)} · séance du ${frD(D)}${o.s.heure?' à '+esc(o.s.heure):''}`:`${esc(o.cl)} · créer une séance le ${frD(D)}`}</span><span class="ch-s">${esc(cyNm(o.c))}${o.s&&o.s.titre?' — '+esc(o.s.titre):''}<br>${o.s?(col?`La colonne « ${esc(col.nom)} » existe déjà : elle sera mise à jour.`:'Deux colonnes seront ajoutées : la performance et la note (🔁 Conversion).'):'Aucune séance à cette date : elle sera ajoutée au cycle avec les deux colonnes.'}</span></label>`}).join('')}</div>
+  <p class="small muted" style="margin-top:10px">Les performances des élèves évalués remplacent celles déjà présentes dans la colonne. Les absents et dispensés sont reportés dans les colonnes Appel et Dispense de la séance lorsqu'elles sont vides. La note est calculée par SuiviProf avec une copie du barème et compte dans la moyenne (réglable dans la colonne).</p>`;
+ const d=document.createElement('dialog');d.className='dlg';
+ d.innerHTML=`<h3>➡️ Transférer vers SuiviProf EPS</h3>${body}<div class="row" style="margin-top:14px">${opts.length?'<button class="btn pri" data-go>Transférer</button>':''}<button class="btn" data-x>${opts.length?'Annuler':'Fermer'}</button><a class="btn sm" href="${SP_URL}" target="_blank" rel="noopener" style="margin-left:auto">Ouvrir SuiviProf ↗</a></div><p class="small" data-res></p>`;
+ document.body.appendChild(d);d.addEventListener('close',()=>d.remove());d.querySelector('[data-x]').onclick=()=>d.close();
+ const go=d.querySelector('[data-go]');if(go)go.onclick=()=>{const o=opts[+((d.querySelector('[name=spo]:checked')||{}).value||0)];const res=d.querySelector('[data-res]');
+  try{const r=spTransfer(o,m,D,E);res.className='small okline';res.textContent=`✔ Transféré dans SuiviProf (${o.cl}, ${frD(D)}) : ${r.n} performance(s)${r.st?` · ${r.st} absence(s) / dispense(s) reportée(s)`:''}${r.cree?' · séance créée':''}${r.nouv?' · colonnes ajoutées':' · colonnes mises à jour'}.`;
+   go.remove();d.querySelector('[data-x]').textContent='Fermer';pmsgSet('✔ Transféré vers SuiviProf EPS',true)}
+  catch(x){res.className='small err';res.textContent='✖ '+(x.message||x)}};
+ d.showModal()}
+function spTransfer(o,m,D,E){const SP=spRead();if(!SP)throw new Error('carnet SuiviProf introuvable');const K=SP.classes[o.cl],c=K&&(K.cycles||[]).find(x=>x.id===o.c.id);if(!c)throw new Error('cycle introuvable dans SuiviProf');
+ c.seq=c.seq||0;let s=o.s&&c.seances.find(x=>x.id===o.s.id),cree=false;
+ if(!s){s={id:spUid(),date:D,cren:'',heure:'',titre:'',cols:SP_MARK.map(([type,nom,cat])=>({id:spUid(),code:'c'+(++c.seq),type,nom,cat,o:{}}))};
+  c.seances.push(s);c.seances.sort((a,b)=>(a.date+(a.heure||'')).localeCompare(b.date+(b.heure||'')));cree=true}
+ const b=m.bareme;let conv=spLinked(s,m),perf=conv&&s.cols.find(x=>x.code===conv.o.src);const nouv=!conv;
+ if(!perf){const[ty,nom,o2]=SP_TYPE[b.in]||SP_TYPE.nombre;perf={id:spUid(),code:'c'+(++c.seq),type:ty,nom,cat:'Performance',o:Object.assign({},o2)};
+  const i=conv?s.cols.indexOf(conv):s.cols.length;s.cols.splice(i,0,perf)}
+ if(!conv){conv={id:spUid(),code:'c'+(++c.seq),type:'conv',nom:m.nom,cat:'Évaluation',o:{moy:true,coef:1,adapt:[],sx:{},link:true}};s.cols.push(conv)}
+ conv.o.m=clone(m);conv.o.src=perf.code;conv.o.link=true;conv.o.adapt=Array.isArray(conv.o.adapt)?conv.o.adapt:[];conv.o.sx=conv.o.sx||{};s.fold=false;c.vals=c.vals||{};
+ const mk=t=>s.cols.find(x=>x.type===t);let n=0,st=0;
+ for(const e of E){const r=evOf(m.id,D,e.id);if(!r||(r.x==null&&!r.st))continue;const V=c.vals[e.id]=c.vals[e.id]||{};
+  const t=tabOf(m,e,r),ad=new Set(conv.o.adapt);if(t==='A')ad.add(e.id);else ad.delete(e.id);conv.o.adapt=[...ad];
+  if(r.t==='F'||r.t==='G')conv.o.sx[e.id]=r.t;else delete conv.o.sx[e.id];
+  if(r.st){const[ty,v]=r.st==='Absent'?['appel','A']:['dispense','DT'],k=mk(ty);if(k&&(V[k.id]==null||V[k.id]===''))V[k.id]=v;delete V[perf.id];st++;continue}
+  V[perf.id]=r.x;n++}
+ localStorage.setItem(SP_KEY,JSON.stringify(SP));return{n,st,nouv,cree}}
+/* Performances reçues de SuiviProf (saisies dans une colonne liée) : enregistrées dans MesAppsEPS Prof */
+function evReload(){try{const j=JSON.parse(localStorage.getItem(EKEY)||'null');if(j&&j.ev){EV.ev=j.ev;EV.ad=j.ad||{};EV.pend=j.pend||[];if(j.cur&&!EV.cur.mid)EV.cur=j.cur}}catch(e){}}
+async function pendSP(){const P=Array.isArray(EV.pend)?EV.pend:[];if(!P.length||!L.length)return;EV.pend=[];saveEV();
+ P.forEach(p=>{if(byId(p.mid))queue(p.mid,p.date,p.eid)});const n=await flushEPS();if(n)pmsgSet(`✔ ${P.length} performance(s) reçue(s) de SuiviProf enregistrée(s) dans MesAppsEPS Prof`,true)}
+addEventListener('storage',ev=>{if(ev.key!==EKEY||!ev.newValue)return;evReload();if(S.tab==='evaluer'&&S.view!=='edit'&&!drag)render();pendSP()});
+act.evsp=()=>spDialog();
+
 let first=false;try{first=localStorage.getItem(KEY)===null}catch(e){}
 if(first)seed();else load();
 render();
-loadL().then(()=>{const m=byId(EV.cur.mid)||baremes()[0];if(m&&hydrate(m)){}render()});
+loadL().then(()=>{const m=byId(EV.cur.mid)||baremes()[0];if(m)hydrate(m);render();pendSP()});
 }
 </script>
 <script src="footer.js" data-pdc="prof" defer></script>

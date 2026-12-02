@@ -1,5 +1,15 @@
 [
  {
+  "v": "1.3.0",
+  "date": "2026-12-02",
+  "titre": "Transfert vers SuiviProf",
+  "items": [
+   "Onglet « Évaluer » : bouton « ➡️ Transférer vers SuiviProf », comme dans CompEval. Les performances de la classe ou du groupe à la date choisie sont écrites dans la séance de même date du carnet SuiviProf (séance créée si un cycle couvre la date).",
+   "SuiviProf reçoit une colonne de performance et une colonne « 🔁 Conversion » avec une copie du barème : la note est calculée par SuiviProf et compte dans la moyenne. Barème adapté et table choisie à la main sont repris ; absents et dispensés vont dans Appel et Dispense.",
+   "Sens inverse : une performance saisie dans SuiviProf dans cette colonne revient dans MultiConvert et est enregistrée dans MesAppsEPS Prof."
+  ]
+ },
+ {
   "v": "1.2.0",
   "date": "2026-12-02",
   "titre": "Évaluer une classe sur un barème",
