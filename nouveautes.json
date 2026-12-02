@@ -1,5 +1,18 @@
 [
  {
+  "v": "1.2.0",
+  "date": "2026-12-02",
+  "titre": "Évaluer une classe sur un barème",
+  "items": [
+   "Nouvel onglet « Évaluer » : choisissez un barème, une classe ou un groupe d'enseignement (élèves de MesAppsEPS Prof) et la date, comme dans CompEval.",
+   "Pour chaque élève, le barème s'affiche en échelle verticale : faites glisser le curseur (ou touchez l'échelle) jusqu'à la performance, la note s'affiche aussitôt. Saisie exacte possible au clavier (ex. 3:56.2) ; flèches haut / bas sur l'échelle.",
+   "La meilleure performance est toujours en haut, y compris pour les temps de course ; les seuils du barème sont gradués avec leur note.",
+   "Table choisie automatiquement selon le sexe de l'élève (portail) ; un clic suffit pour passer en barème adapté (retenu pour les séances suivantes).",
+   "Présent / Absent / Dispensé, commentaire, élève suivant, pastilles de suivi, récapitulatif de la classe avec la moyenne.",
+   "Chaque saisie est enregistrée dans MesAppsEPS Prof (feuille « multiconvert » : date, barème, table, performance, note) ; export .xlsx de la classe."
+  ]
+ },
+ {
   "v": "1.1.0",
   "date": "2026-12-02",
   "titre": "Barème adapté",
