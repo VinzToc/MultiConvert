@@ -1,5 +1,13 @@
 [
  {
+  "v": "1.4.1",
+  "date": "2026-12-04",
+  "titre": "Colonne « Barème MultiConvert » dans SuiviProf",
+  "items": [
+   "Dans SuiviProf, la colonne qui utilise vos modèles s'appelle désormais « 🔁 Barème MultiConvert » (anciennement « Conversion ») : les textes de MultiConvert reprennent ce nom."
+  ]
+ },
+ {
   "v": "1.4.0",
   "date": "2026-12-02",
   "titre": "Même échelle dans SuiviProf",

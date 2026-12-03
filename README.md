@@ -21,7 +21,7 @@ Publiée sur https://vinztoc.github.io/MultiConvert/ (GitHub Pages, branche `mai
 Stockage partagé (même adresse vinztoc.github.io) : `localStorage` « multiconvert_v1 » = `{v:1, maj, list:[modèles]}`.
 
 ## Dans SuiviProf
-Colonne « 🔁 Conversion MultiConvert » : choix d'un modèle et d'une colonne source ; le modèle est copié dans la colonne (bouton « Appliquer la version à jour » quand il a été modifié dans MultiConvert). Un barème peut compter dans la moyenne, avec un coefficient ; le sexe des élèves vient du portail (colonne Sexe de l'export Pronote).
+Colonne « 🔁 Barème MultiConvert » (anciennement « Conversion ») : choix d'un modèle et d'une colonne source ; le modèle est copié dans la colonne (bouton « Appliquer la version à jour » quand il a été modifié dans MultiConvert). Un barème peut compter dans la moyenne, avec un coefficient ; le sexe des élèves vient du portail (colonne Sexe de l'export Pronote).
 
 ## Fichiers
 `index.html` (appli), `mc-core.js` (moteur), `eps-core.js` (base élèves partagée de MesAppsEPS Prof, copie identique), `version.js` (seul endroit où changer la version), `nouveautes.json` + `nouveautes.js` (fenêtre Nouveautés), `footer.js` (bandeau commun et carte d'installation), `sw.js` (hors ligne), `manifest.webmanifest`, `icons/`.
