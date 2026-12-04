@@ -1,5 +1,13 @@
 [
  {
+  "v": "1.5.0",
+  "date": "2026-12-04",
+  "titre": "Partage vers la bibliothèque",
+  "items": [
+   "Le bouton « 📤 Partager » d'un modèle ouvre une fenêtre : télécharger le fichier .json, l'envoyer, ou le proposer directement à la bibliothèque VinZ'Neuron."
+  ]
+ },
+ {
   "v": "1.4.1",
   "date": "2026-12-04",
   "titre": "Colonne « Barème MultiConvert » dans SuiviProf",

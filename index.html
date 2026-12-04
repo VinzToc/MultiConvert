@@ -170,6 +170,7 @@ td.r{font:700 19px var(--cond);color:var(--c1)}
 <div id="app"></div>
 <input type="file" id="file" accept="application/json,.json" multiple hidden>
 <script src="eps-core.js"></script>
+<script src="biblio-partage.js"></script>
 <script src="mc-core.js"></script>
 <script src="mc-scale.js"></script>
 <script>
@@ -224,6 +225,7 @@ const kindPill=m=>m.kind==='bareme'?'<span class="pill">Barème</span>':'<span c
 function flash(t){S.flash=t;render();clearTimeout(flash.t);flash.t=setTimeout(()=>{S.flash='';render()},2600)}
 function dl(name,obj){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){}}
 const fileOf=m=>({app:'multiconvert',type:'modele',v:1,modele:m});
+const partage=m=>BIBP.partager({app:'multiconvert',appNom:'MultiConvert',prefixe:'MultiConvert',activite:'',nom:m.nom||'Modèle',desc:'',resume:(MC.describe?String(MC.describe(m)).slice(0,120):''),fichier:Object.assign(fileOf(m),{nom:m.nom||'Modèle',desc:''})});
 function rowCount(m){if(m.kind!=='bareme')return'';const r=m.bareme.rows;return (m.bareme.sexe?`${r.G.length} seuil(s) garçons · ${r.F.length} seuil(s) filles`:`${r.T.length} seuil(s)`)+(m.bareme.adapte?` · ${(r.A||[]).length} seuil(s) adapté`:'')}
 /* table vide parmi celles attendues */
 const missingTab=b=>KEYS(b).find(k=>!(b.rows[k]||[]).length);
@@ -267,7 +269,7 @@ function tabbar(){const T=[['modeles','Mes modèles'],['evaluer','Évaluer'],['t
 /* ---------- vues ---------- */
 function viewModeles(){
  const cards=S.list.map(m=>`<div class="card mc"><div class="row">${kindPill(m)}<span class="small muted">${esc(rowCount(m))}</span></div><h3>${esc(m.nom)}</h3><div class="ds">${esc(MC.describe(m))}</div>${m.desc?`<div class="small">${esc(m.desc)}</div>`:''}
-  <div class="row"><button class="btn blue sm" data-act="test" data-id="${esc(m.id)}">Tester</button><button class="btn sm" data-act="edit" data-id="${esc(m.id)}">Modifier</button><button class="btn sm" data-act="dup" data-id="${esc(m.id)}">Dupliquer</button><button class="btn sm" data-act="exp1" data-id="${esc(m.id)}" title="Télécharger ce modèle (.json)">⬇ .json</button><button class="btn sm hot" data-act="del" data-id="${esc(m.id)}">Supprimer</button></div></div>`).join('');
+  <div class="row"><button class="btn blue sm" data-act="test" data-id="${esc(m.id)}">Tester</button><button class="btn sm" data-act="edit" data-id="${esc(m.id)}">Modifier</button><button class="btn sm" data-act="dup" data-id="${esc(m.id)}">Dupliquer</button><button class="btn sm" data-act="exp1" data-id="${esc(m.id)}" title="Partager ce modèle (.json) ou le proposer à la bibliothèque">📤 Partager</button><button class="btn sm hot" data-act="del" data-id="${esc(m.id)}">Supprimer</button></div></div>`).join('');
  return `<section class="hero"><p class="kick">Mes modèles</p><h1 class="title">Conversions & barèmes</h1><p class="lead">Transformez un temps en vitesse, une distance en VMA, une performance en note… Réglez le modèle, testez-le, évaluez une classe avec l'onglet « Évaluer », ou utilisez-le dans SuiviProf (colonne « 🔁 Conversion ») ou partagez-le.</p></section>
  <div class="row" style="margin:0 0 16px"><button class="btn pri" data-act="new" data-k="preset">+ Conversion</button><button class="btn blue" data-act="new" data-k="bareme">+ Barème de notation</button><button class="btn" data-act="import">Importer (.json)</button></div>
  <div class="card" style="display:grid;gap:10px;margin:0 0 18px"><h3>Ajouter en un geste</h3><div class="quick">${MC.QUICK.map((q,i)=>`<button data-act="quick" data-i="${i}">＋ ${esc(q.nom)}</button>`).join('')}</div></div>
@@ -286,7 +288,7 @@ function baremeRecap(m){const b=m.bareme,K=KEYS(b);
 
 function viewPartager(){return `<section class="hero"><p class="kick">Partager</p><h1 class="title">Exporter, importer, utiliser</h1><p class="lead">Un modèle s'échange sous forme de petit fichier .json : à déposer dans la bibliothèque VinzNeuron, à envoyer à un collègue ou à importer sur un autre appareil.</p></section>
  <div class="grid">
- <div class="card mc"><h3>⬇ Exporter</h3><p class="small muted" style="margin:0">Tous vos modèles dans un seul fichier (${S.list.length} modèle${S.list.length>1?'s':''}). Pour un seul modèle : bouton « ⬇ .json » de sa carte.</p><div class="row"><button class="btn pri" data-act="expall" ${S.list.length?'':'disabled'}>Exporter tous les modèles</button></div></div>
+ <div class="card mc"><h3>⬇ Exporter</h3><p class="small muted" style="margin:0">Tous vos modèles dans un seul fichier (${S.list.length} modèle${S.list.length>1?'s':''}). Pour un seul modèle : bouton « 📤 Partager » de sa carte (télécharger, envoyer ou proposer à la bibliothèque).</p><div class="row"><button class="btn pri" data-act="expall" ${S.list.length?'':'disabled'}>Exporter tous les modèles</button></div></div>
  <div class="card mc"><h3>⬆ Importer</h3><p class="small muted" style="margin:0">Un ou plusieurs fichiers .json de MultiConvert. Un modèle déjà présent est remplacé seulement si le fichier en contient une version plus récente.</p><div class="row"><button class="btn blue" data-act="import">Choisir des fichiers</button></div></div>
  <div class="card mc"><h3>📒 Dans SuiviProf</h3><p class="small muted" style="margin:0">Dans une séance : ＋ colonne → « 🔁 Barème MultiConvert », choix du modèle et de la colonne source (temps, distance…). Le modèle est copié dans la colonne ; après une modification ici, le bouton « Appliquer la version à jour » de la colonne la met à jour. Un barème peut compter dans la moyenne, avec un coefficient ; s'il a une table « adapté », on coche dans la colonne les élèves qui en relèvent. Le sexe des élèves vient du portail MesAppsEPS Prof (colonne Sexe de l'export Pronote).</p><div class="row"><a class="btn" href="${SUIVIPROF}" target="_blank" rel="noopener">Ouvrir SuiviProf</a></div></div>
  <div class="card mc"><h3>Unités</h3><p class="small muted" style="margin:0">Temps en minutes:secondes (3:56.2) ou en secondes (236,2) · distance en mètres · vitesse en km/h · palier, points ou répétitions : nombre simple.</p></div>
@@ -326,7 +328,7 @@ function viewEdit(){const d=S.ed,m=toModel(d);
   <details class="tool"><summary>📋 Coller depuis un tableur</summary><label class="f">Deux colonnes : performance puis note (une ligne par seuil)<textarea data-f="paste" placeholder="${esc(MC.IN[t].ex)}&#9;12">${esc(d.paste)}</textarea></label><p class="small muted">Copiez les deux colonnes dans Excel ou LibreOffice puis collez ici. La table ${K.length>1?'« '+TAB[d.tab].toLowerCase()+' » ':''}est remplacée.</p><button class="btn sm pri" data-act="paste">Remplacer la table</button></details>
   </div></fieldset>`}
  h+=`</div><div class="side" id="side">${tester(m)}</div></div>
- <div class="sum"><p id="sumtxt">${sumTxt(m)}</p><div class="row"><button class="btn" data-act="cancel">Annuler</button>${m?`<button class="btn" data-act="expdraft" title="Télécharger ce modèle (.json)">⬇ .json</button>`:''}<button class="btn pri" data-act="savemodel">Enregistrer</button></div></div>`;
+ <div class="sum"><p id="sumtxt">${sumTxt(m)}</p><div class="row"><button class="btn" data-act="cancel">Annuler</button>${m?`<button class="btn" data-act="expdraft" title="Partager ce modèle (.json) ou le proposer à la bibliothèque">📤 Partager</button>`:''}<button class="btn pri" data-act="savemodel">Enregistrer</button></div></div>`;
  return h}
 function sumTxt(m){if(!m)return '<span>Modèle incomplet</span>';if(m.kind!=='bareme')return `<span>${esc(m.nom)}</span> · ${esc(MC.describe(m))}`;
  const b=m.bareme,miss=missingTab(b);return `<span>${esc(m.nom)}</span> · ${esc(rowCount(m))}${miss?` · <span class="err">table ${K1(b,miss)} à compléter</span>`:''}`}
@@ -351,9 +353,9 @@ const act={
  test(e){S.testId=e.dataset.id;S.tab='tester';S.view='home';S.tv='';S.tl='';render();scrollTo(0,0)},
  dup(e){const m=byId(e.dataset.id);if(!m)return;const n=Object.assign(clone(m),{id:uid(),nom:m.nom+' (copie)',maj:Date.now()});const i=S.list.indexOf(m);S.list.splice(i+1,0,n);save();flash('Modèle dupliqué')},
  del(e){if(!e.dataset.ok){e.dataset.ok=1;e.textContent='Confirmer ?';return}S.list=S.list.filter(m=>m.id!==e.dataset.id);save();flash('Modèle supprimé')},
- exp1(e){const m=byId(e.dataset.id);if(m)dl('multiconvert-'+(nrm(m.nom)||'modele')+'.json',fileOf(m))},
+ exp1(e){const m=byId(e.dataset.id);if(m)partage(m)},
  expall(){dl('multiconvert-modeles.json',{app:'multiconvert',type:'modeles',v:1,date:new Date().toISOString(),list:S.list})},
- expdraft(){const m=toModel(S.ed);if(m)dl('multiconvert-'+(nrm(m.nom)||'modele')+'.json',fileOf(m))},
+ expdraft(){const m=toModel(S.ed);if(m)partage(m)},
  import(){const f=$('#file');f.value='';f.click()},
  cancel(){if(!leaveEdit())return;S.view='home';S.ed=null;render()},
  savemodel(){const m=toModel(S.ed);if(!m){flash('Modèle incomplet');return}
@@ -404,11 +406,13 @@ function refreshSide(){const m=toModel(S.ed),s=$('#side');if(s){const tv=documen
 /* ---------- import ---------- */
 function grab(j,out){if(!j||typeof j!=='object')return out;if(Array.isArray(j)){j.forEach(x=>grab(x,out));return out}
  if(Array.isArray(j.list))grab(j.list,out);if(j.modele)grab(j.modele,out);if(Array.isArray(j.modeles))grab(j.modeles,out);if(j.kind&&(j.preset||j.bareme))out.push(j);return out}
-$('#file').addEventListener('change',async ev=>{let add=0,up=0,same=0,bad=0;
- for(const fl of ev.target.files){try{const L=grab(JSON.parse(await fl.text()),[]);if(!L.length)bad++;
+function importer(jsons){let add=0,up=0,same=0,bad=0;
+ for(const j of jsons){try{const L=grab(j,[]);if(!L.length)bad++;
   for(const o of L){const m=MC.clean(o);if(!m){bad++;continue}const old=byId(m.id);
    if(!old){S.list.push(m);add++}else if((m.maj||0)>(old.maj||0)&&JSON.stringify(m)!==JSON.stringify(old)){S.list[S.list.indexOf(old)]=m;up++}else same++}}catch(e){bad++}}
- if(add||up)save();flash([add&&add+' modèle(s) ajouté(s)',up&&up+' mis à jour',same&&same+' déjà à jour',bad&&bad+' fichier(s) ou modèle(s) non reconnu(s)'].filter(Boolean).join(' · ')||'Aucun modèle trouvé');ev.target.value=''});
+ if(add||up)save();flash([add&&add+' modèle(s) ajouté(s)',up&&up+' mis à jour',same&&same+' déjà à jour',bad&&bad+' fichier(s) ou modèle(s) non reconnu(s)'].filter(Boolean).join(' · ')||'Aucun modèle trouvé')}
+$('#file').addEventListener('change',async ev=>{const js=[];for(const fl of ev.target.files){try{js.push(JSON.parse(await fl.text()))}catch(e){js.push(null)}}importer(js);ev.target.value=''});
+BIBP.depuisLien(o=>importer([o]));
 
 /* ---------- autre onglet (SuiviProf, autre fenêtre MultiConvert) ---------- */
 addEventListener('storage',ev=>{if(ev.key===KEY&&S.view!=='edit'){load();render()}});
