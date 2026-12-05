@@ -457,7 +457,7 @@ async function loadL(){try{L=await EPS.all()}catch(e){L=[]}Lok=true}
 
 const baremes=()=>S.list.filter(m=>m.kind==='bareme'&&KEYS(m.bareme).some(k=>(m.bareme.rows[k]||[]).length));
 const evOf=(mid,date,eid)=>((EV.ev[mid]||{})[date]||{})[eid];
-function evSet(mid,date,eid,r){const D=((EV.ev[mid]=EV.ev[mid]||{})[date]=EV.ev[mid][date]||{});if(!r||(r.x==null&&!r.st&&!r.com&&!r.t))delete D[eid];else D[eid]=r;saveEV()}
+function evSet(mid,date,eid,r){const D=((EV.ev[mid]=EV.ev[mid]||{})[date]=EV.ev[mid][date]||{});if(!r||(r.x==null&&!r.st&&!r.com&&!r.t))delete D[eid];else D[eid]=r;if(!Object.keys(D).length)delete EV.ev[mid][date];saveEV()}
 /* table de l'élève : choix manuel, sinon barème adapté retenu pour cet élève, sinon sexe (portail) */
 function tabOf(m,e,r){const K=KEYS(m.bareme);if(r&&r.t&&K.includes(r.t))return r.t;
  if(K.includes('A')&&(EV.ad[m.id]||{})[e.id])return'A';if(!m.bareme.sexe)return'T';
@@ -501,7 +501,8 @@ function viewEval(){const B=baremes();
  const cl=classes();if(!cl.includes(c.classe))c.classe=cl[0]||'';const E=elevesDe(c.classe);if(!E.some(e=>e.id===c.eid))c.eid=E[0]?E[0].id:'';
  h+=selRow(B,m);
  const ds=datesOf(m.id,c.classe);if(!ds.includes(c.date))ds.unshift(c.date);
- if(ds.length>1)h+=`<div class="row" style="margin:-4px 0 12px"><span class="small muted">Séances :</span>${ds.map(d=>`<button class="chip${d===c.date?' on':''}" data-act="evdate" data-d="${d}">${frD(d)}</button>`).join('')}</div>`;
+ const nCur=E.filter(e=>evOf(m.id,c.date,e.id)).length;
+ if(ds.length>1||nCur)h+=`<div class="row" style="margin:-4px 0 12px"><span class="small muted">Séances :</span>${ds.map(d=>`<button class="chip${d===c.date?' on':''}" data-act="evdate" data-d="${d}">${frD(d)}</button>`).join('')}${nCur?`<button class="btn sm" data-act="evmove" title="Déplacer les saisies de cette séance (${esc(c.classe)}) à une autre date">✏️ Modifier la date du ${frD(c.date)}</button>`:''}</div>`;
  h+=`<div class="chips" role="list">${E.map(e=>{const r=evOf(m.id,c.date,e.id),st=r?(r.st?'a':r.x!=null?'c':''):'';return `<button class="chip${e.id===c.eid?' on':''}" data-act="evpick" data-id="${esc(e.id)}" role="listitem"><i class="dot ${st}"></i>${esc(e.nom.toUpperCase())} ${esc(e.prenom)}</button>`}).join('')}</div>`;
  const k=E.findIndex(e=>e.id===c.eid),e=E[k];
  if(!e)return h+'<div class="card"><p class="muted">Aucun élève dans cette classe.</p></div>';
@@ -530,6 +531,25 @@ function selRow(B,m){const c=EV.cur,G=groupes(),cl=Lok&&L.length?classes():[],op
   <label class="f">Classe ou groupe<select id="evc">${G.length?`<optgroup label="Classes">${cl.filter(x=>!G.includes(x)).map(opt).join('')}</optgroup><optgroup label="Groupes d'enseignement">${G.map(opt).join('')}</optgroup>`:cl.map(opt).join('')||'<option value="">—</option>'}</select></label>
   <label class="f">Date<input type="date" id="evd" value="${esc(c.date)}"></label></div>`}
 
+/* ── changer la date d'une séance déjà saisie : les saisies des élèves de la classe / du groupe passent à la nouvelle date
+   (ici et dans MesAppsEPS Prof : lignes de l'ancienne date retirées, nouvelles lignes écrites) ── */
+function evMoveDialog(){const c=EV.cur,m=byId(c.mid);if(!m)return;const src=c.date,ids=elevesDe(c.classe).map(e=>e.id).filter(id=>evOf(m.id,src,id));
+ if(!ids.length){flash('Aucune saisie à cette date pour cette classe');return}
+ const d=document.createElement('dialog');d.className='dlg';
+ d.innerHTML=`<h3>✏️ Modifier la date de la séance</h3><p class="small muted">${esc(m.nom)} · ${esc(c.classe)} · ${ids.length} élève(s) saisi(s) le <b>${frD(src)}</b></p>
+  <label class="f" style="margin-top:10px">Nouvelle date<input type="date" data-nd value="${esc(src)}"></label><p class="small" data-w style="min-height:1.4em"></p>
+  <p class="small muted">Les saisies de ces élèves passent à la nouvelle date, ici et dans MesAppsEPS Prof. Une séance déjà transférée dans SuiviProf garde sa date : relancez le transfert depuis la nouvelle date si besoin.</p>
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-go disabled>Changer la date</button><button class="btn" data-x>Annuler</button></div>`;
+ document.body.appendChild(d);d.addEventListener('close',()=>d.remove());d.querySelector('[data-x]').onclick=()=>d.close();
+ const ni=d.querySelector('[data-nd]'),w=d.querySelector('[data-w]'),go=d.querySelector('[data-go]');
+ const chk=()=>{const nd=ni.value,k=nd?ids.filter(id=>evOf(m.id,nd,id)).length:0;go.disabled=!nd||nd===src;
+  w.className='small '+(k?'warnline':'muted');w.textContent=!nd?'Choisissez une date.':nd===src?'':k?(k>1?`⚠ ${k} de ces élèves ont déjà une saisie le ${frD(nd)} : elles seront remplacées.`:`⚠ Un de ces élèves a déjà une saisie le ${frD(nd)} : elle sera remplacée.`):`Séance déplacée au ${frD(nd)}.`};
+ ni.addEventListener('input',chk);ni.addEventListener('change',chk);chk();
+ go.onclick=()=>{const nd=ni.value;if(!nd||nd===src)return;
+  ids.forEach(id=>{const r=evOf(m.id,src,id);evSet(m.id,nd,id,clone(r));evSet(m.id,src,id,null);queue(m.id,src,id);queue(m.id,nd,id)});
+  c.date=nd;saveEV();d.close();render();flash(`Séance du ${frD(src)} déplacée au ${frD(nd)} (${ids.length} élève(s))`)};
+ d.showModal();ni.focus()}
+
 /* ── saisie ── */
 function evCur(){const c=EV.cur,m=byId(c.mid),e=L.find(x=>x.id===c.eid);return{c,m,e,r:Object.assign({},evOf(c.mid,c.date,c.eid)||{})}}
 function evPut(r){const{c}=evCur();evSet(c.mid,c.date,c.eid,r);queue(c.mid,c.date,c.eid)}
@@ -545,6 +565,7 @@ Object.assign(act,{
  evpick(e){EV.cur.eid=e.dataset.id;saveEV();render();if(innerWidth<900)document.querySelector('.ev')?.scrollIntoView({block:'start',behavior:'smooth'})},
  evnav(e){const E=elevesDe(EV.cur.classe),k=E.findIndex(x=>x.id===EV.cur.eid)+(+e.dataset.d);if(E[k]){EV.cur.eid=E[k].id;saveEV();render()}},
  evdate(e){EV.cur.date=e.dataset.d;saveEV();render()},
+ evmove(){evMoveDialog()},
  evst(e){const{r}=evCur();r.st=e.dataset.k;if(r.st)r.x=null;evPut(r);render()},
  evtab(e){const{c,m,r}=evCur();r.t=e.dataset.k;const A=(EV.ad[m.id]=EV.ad[m.id]||{});if(r.t==='A')A[c.eid]=1;else delete A[c.eid];evPut(r);render()},
  evclr(e){if(!e.dataset.ok){e.dataset.ok=1;e.textContent='Confirmer ?';return}const{c}=evCur();evSet(c.mid,c.date,c.eid,null);queue(c.mid,c.date,c.eid);render()},

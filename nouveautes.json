@@ -1,5 +1,15 @@
 [
  {
+  "v": "1.6.1",
+  "date": "2026-12-05",
+  "titre": "Changer la date d'une séance",
+  "items": [
+   "Onglet « Évaluer » : bouton « ✏️ Modifier la date du … » à côté des séances. Les saisies de la classe ou du groupe passent à la nouvelle date, ici et dans MesAppsEPS Prof.",
+   "Si certains élèves ont déjà une saisie à la nouvelle date, un avertissement l'indique avant de la remplacer.",
+   "Une séance déjà transférée dans SuiviProf garde sa date : relancez le transfert depuis la nouvelle date si besoin."
+  ]
+ },
+ {
   "v": "1.6.0",
   "date": "2026-12-05",
   "titre": "Modèles de la bibliothèque en un clic",
