@@ -1,5 +1,14 @@
 [
  {
+  "v": "1.6.0",
+  "date": "2026-12-05",
+  "titre": "Modèles de la bibliothèque en un clic",
+  "items": [
+   "Accueil : nouveau bouton « 📚 Télécharger depuis la bibliothèque ». Il ouvre la bibliothèque VinZ'Neuron sur les modèles MultiConvert ; le bouton « ⬇ Télécharger et importer » d'un modèle l'ajoute directement dans MultiConvert.",
+   "Si MultiConvert n'est pas ouvert dans le même navigateur (par exemple l'appli installée sur iPhone), le fichier est simplement téléchargé : importez-le avec « Importer un fichier .json » (nouveau nom du bouton d'import)."
+  ]
+ },
+ {
   "v": "1.5.1",
   "date": "2026-12-04",
   "titre": "Partage par QR code",

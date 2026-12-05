@@ -271,7 +271,7 @@ function viewModeles(){
  const cards=S.list.map(m=>`<div class="card mc"><div class="row">${kindPill(m)}<span class="small muted">${esc(rowCount(m))}</span></div><h3>${esc(m.nom)}</h3><div class="ds">${esc(MC.describe(m))}</div>${m.desc?`<div class="small">${esc(m.desc)}</div>`:''}
   <div class="row"><button class="btn blue sm" data-act="test" data-id="${esc(m.id)}">Tester</button><button class="btn sm" data-act="edit" data-id="${esc(m.id)}">Modifier</button><button class="btn sm" data-act="dup" data-id="${esc(m.id)}">Dupliquer</button><button class="btn sm" data-act="exp1" data-id="${esc(m.id)}" title="Partager ce modèle (.json) ou le proposer à la bibliothèque">📤 Partager</button><button class="btn sm hot" data-act="del" data-id="${esc(m.id)}">Supprimer</button></div></div>`).join('');
  return `<section class="hero"><p class="kick">Mes modèles</p><h1 class="title">Conversions & barèmes</h1><p class="lead">Transformez un temps en vitesse, une distance en VMA, une performance en note… Réglez le modèle, testez-le, évaluez une classe avec l'onglet « Évaluer », ou utilisez-le dans SuiviProf (colonne « 🔁 Conversion ») ou partagez-le.</p></section>
- <div class="row" style="margin:0 0 16px"><button class="btn pri" data-act="new" data-k="preset">+ Conversion</button><button class="btn blue" data-act="new" data-k="bareme">+ Barème de notation</button><button class="btn" data-act="import">Importer (.json)</button><button class="btn" data-act="scanq">📷 Scanner un QR</button></div>
+ <div class="row" style="margin:0 0 16px"><button class="btn pri" data-act="new" data-k="preset">+ Conversion</button><button class="btn blue" data-act="new" data-k="bareme">+ Barème de notation</button><button class="btn" data-act="import">Importer un fichier .json</button><button class="btn" data-act="biblio" title="Ouvre la bibliothèque VinZ'Neuron : le bouton « Télécharger et importer » d'un modèle l'ajoute directement ici">📚 Télécharger depuis la bibliothèque</button><button class="btn" data-act="scanq">📷 Scanner un QR</button></div>
  <div class="card" style="display:grid;gap:10px;margin:0 0 18px"><h3>Ajouter en un geste</h3><div class="quick">${MC.QUICK.map((q,i)=>`<button data-act="quick" data-i="${i}">＋ ${esc(q.nom)}</button>`).join('')}</div></div>
  ${S.list.length?`<div class="grid">${cards}</div>`:`<div class="card empty"><h3>Aucun modèle</h3><p class="muted">Créez une conversion ou un barème, ou ajoutez un modèle en un geste.</p></div>`}
  <p class="small muted" style="margin-top:22px">Les modèles restent sur cet appareil. SuiviProf, ouvert depuis le même navigateur (adresse vinztoc.github.io), les retrouve automatiquement.</p>`}
@@ -289,7 +289,7 @@ function baremeRecap(m){const b=m.bareme,K=KEYS(b);
 function viewPartager(){return `<section class="hero"><p class="kick">Partager</p><h1 class="title">Exporter, importer, utiliser</h1><p class="lead">Un modèle s'échange sous forme de petit fichier .json : à déposer dans la bibliothèque VinzNeuron, à envoyer à un collègue ou à importer sur un autre appareil.</p></section>
  <div class="grid">
  <div class="card mc"><h3>⬇ Exporter</h3><p class="small muted" style="margin:0">Tous vos modèles dans un seul fichier (${S.list.length} modèle${S.list.length>1?'s':''}). Pour un seul modèle : bouton « 📤 Partager » de sa carte (télécharger, envoyer ou proposer à la bibliothèque).</p><div class="row"><button class="btn pri" data-act="expall" ${S.list.length?'':'disabled'}>Exporter tous les modèles</button></div></div>
- <div class="card mc"><h3>⬆ Importer</h3><p class="small muted" style="margin:0">Un ou plusieurs fichiers .json de MultiConvert. Un modèle déjà présent est remplacé seulement si le fichier en contient une version plus récente.</p><div class="row"><button class="btn blue" data-act="import">Choisir des fichiers</button></div></div>
+ <div class="card mc"><h3>⬆ Importer</h3><p class="small muted" style="margin:0">Un ou plusieurs fichiers .json de MultiConvert. Un modèle déjà présent est remplacé seulement si le fichier en contient une version plus récente.</p><div class="row"><button class="btn blue" data-act="import">Importer un fichier .json</button><button class="btn" data-act="biblio">📚 Télécharger depuis la bibliothèque</button></div></div>
  <div class="card mc"><h3>📒 Dans SuiviProf</h3><p class="small muted" style="margin:0">Dans une séance : ＋ colonne → « 🔁 Barème MultiConvert », choix du modèle et de la colonne source (temps, distance…). Le modèle est copié dans la colonne ; après une modification ici, le bouton « Appliquer la version à jour » de la colonne la met à jour. Un barème peut compter dans la moyenne, avec un coefficient ; s'il a une table « adapté », on coche dans la colonne les élèves qui en relèvent. Le sexe des élèves vient du portail MesAppsEPS Prof (colonne Sexe de l'export Pronote).</p><div class="row"><a class="btn" href="${SUIVIPROF}" target="_blank" rel="noopener">Ouvrir SuiviProf</a></div></div>
  <div class="card mc"><h3>Unités</h3><p class="small muted" style="margin:0">Temps en minutes:secondes (3:56.2) ou en secondes (236,2) · distance en mètres · vitesse en km/h · palier, points ou répétitions : nombre simple.</p></div>
  </div>`}
@@ -357,6 +357,7 @@ const act={
  expall(){dl('multiconvert-modeles.json',{app:'multiconvert',type:'modeles',v:1,date:new Date().toISOString(),list:S.list})},
  expdraft(){const m=toModel(S.ed);if(m)partage(m)},
  import(){const f=$('#file');f.value='';f.click()},
+ biblio(){const u=BIBP.SITE+'?app=multiconvert&depuis=multiconvert';if(!window.open(u,'_blank'))location.href=u},
  scanq(){BIBP.scanner(o=>importer([o]))},
  cancel(){if(!leaveEdit())return;S.view='home';S.ed=null;render()},
  savemodel(){const m=toModel(S.ed);if(!m){flash('Modèle incomplet');return}
@@ -411,7 +412,14 @@ function importer(jsons){let add=0,up=0,same=0,bad=0;
  for(const j of jsons){try{const L=grab(j,[]);if(!L.length)bad++;
   for(const o of L){const m=MC.clean(o);if(!m){bad++;continue}const old=byId(m.id);
    if(!old){S.list.push(m);add++}else if((m.maj||0)>(old.maj||0)&&JSON.stringify(m)!==JSON.stringify(old)){S.list[S.list.indexOf(old)]=m;up++}else same++}}catch(e){bad++}}
- if(add||up)save();flash([add&&add+' modèle(s) ajouté(s)',up&&up+' mis à jour',same&&same+' déjà à jour',bad&&bad+' fichier(s) ou modèle(s) non reconnu(s)'].filter(Boolean).join(' · ')||'Aucun modèle trouvé')}
+ const txt=[add&&add+' modèle(s) ajouté(s)',up&&up+' mis à jour',same&&same+' déjà à jour',bad&&bad+' fichier(s) ou modèle(s) non reconnu(s)'].filter(Boolean).join(' · ')||'Aucun modèle trouvé';
+ if(add||up)save();flash(txt);return{add,up,same,bad,txt}}
+/* Import direct depuis la bibliothèque VinZ'Neuron ouverte par « 📚 Télécharger depuis la bibliothèque » (…/bibliotheque.html?depuis=multiconvert) :
+   la page envoie le modèle sur le canal « vinzneuron-biblio » (même adresse vinztoc.github.io) ; MultiConvert l'importe et confirme (ack).
+   Sans réponse (appli fermée, autre navigateur), la bibliothèque télécharge simplement le fichier. */
+try{const ch=new BroadcastChannel('vinzneuron-biblio');ch.onmessage=ev=>{const d=ev.data||{};if(d.type!=='import'||d.app!=='multiconvert'||!d.id)return;
+ let r=null;try{r=importer([d.data])}catch(e){}const ok=!!r&&(r.add+r.up+r.same)>0;ch.postMessage({type:'ack',id:d.id,ok,msg:r?r.txt:'fichier illisible'});
+ if(ok&&S.view!=='edit'){S.tab='modeles';render()}}}catch(e){}
 $('#file').addEventListener('change',async ev=>{const js=[];for(const fl of ev.target.files){try{js.push(JSON.parse(await fl.text()))}catch(e){js.push(null)}}importer(js);ev.target.value=''});
 BIBP.depuisLien(o=>importer([o]));
 
