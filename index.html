@@ -497,7 +497,7 @@ function viewEval(){const B=baremes();
  if(!B.length)return h+`<div class="card empty"><h3>Aucun barème</h3><p class="muted">Créez d'abord un barème de notation (performance → note).</p><button class="btn blue" data-act="new" data-k="bareme">+ Barème de notation</button></div>`;
  if(!Lok)return h+'<div class="card"><p class="muted">Chargement des élèves…</p></div>';
  const c=EV.cur;if(!B.some(m=>m.id===c.mid))c.mid=B[0].id;const m=byId(c.mid);if(!c.date)c.date=todayISO();
- if(!L.length)return h+selRow(B,m)+`<div class="card" style="display:grid;gap:10px"><h3>Aucun élève sur cet appareil</h3><p class="muted small" style="margin:0">Importez vos classes dans le portail MesAppsEPS Prof (export Pronote), ou chargez ici le fichier élèves (.xlsx ou .csv de MesAppsEPS Prof).</p><label class="btn blue" style="width:max-content">📂 Charger la liste des élèves<input type="file" id="evload" accept=".xlsx,.csv" hidden></label><p class="small" data-pmsg></p></div>`;
+ if(!L.length)return h+selRow(B,m)+`<div class="card" style="display:grid;gap:10px"><h3>Aucun élève sur cet appareil</h3><p class="muted small" style="margin:0">Utilisez le bouton <b>👥 Import des élèves depuis MesAppsEPS</b> du bandeau, en haut de l'écran.</p><p class="small" data-pmsg></p></div>`;
  const cl=classes();if(!cl.includes(c.classe))c.classe=cl[0]||'';const E=elevesDe(c.classe);if(!E.some(e=>e.id===c.eid))c.eid=E[0]?E[0].id:'';
  h+=selRow(B,m);
  const ds=datesOf(m.id,c.classe);if(!ds.includes(c.date))ds.unshift(c.date);
@@ -577,7 +577,7 @@ document.addEventListener('change',async ev=>{const t=ev.target;
  else if(t.id==='evd'){if(t.value){EV.cur.date=t.value;saveEV();render()}}
  else if(t.id==='evx'){const{m,r}=evCur();const v=t.value.trim();if(!v){r.x=null;evPut(r);render();return}const x=MC.parseIn(m.bareme.in,v);if(x==null){t.classList.add('bad');return}evCommit(x)}
  else if(t.id==='evcom'){const{r}=evCur();r.com=t.value.trim();evPut(r)}
- else if(t.id==='evload'&&t.files[0]){try{const res=await EPS.importFile(t.files[0]);await loadL();flash(`${L.length} élève(s) disponibles`+(res&&res.add?` (${res.add} ajouté(s))`:''))}catch(err){flash('Fichier non reconnu : '+(err.message||err))}render()}});
+});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='evx'){ev.preventDefault();ev.target.blur()}});
 
 /* ═════════ Transfert vers SuiviProf EPS (même principe que CompEval) ═════════
@@ -651,6 +651,7 @@ render();
 loadL().then(()=>{const m=byId(EV.cur.mid)||baremes()[0];if(m)hydrate(m);render();pendSP()});
 }
 </script>
+<script src="portail-barre.js" data-pdc="prof" defer></script>
 <script src="footer.js" data-pdc="prof" defer></script>
 <script src="nouveautes.js" defer></script>
 </body>

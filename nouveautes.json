@@ -1,109 +1,116 @@
 [
- {
-  "v": "1.6.1",
-  "date": "2026-12-05",
-  "titre": "Changer la date d'une séance",
-  "items": [
-   "Onglet « Évaluer » : bouton « ✏️ Modifier la date du … » à côté des séances. Les saisies de la classe ou du groupe passent à la nouvelle date, ici et dans MesAppsEPS Prof.",
-   "Si certains élèves ont déjà une saisie à la nouvelle date, un avertissement l'indique avant de la remplacer.",
-   "Une séance déjà transférée dans SuiviProf garde sa date : relancez le transfert depuis la nouvelle date si besoin."
-  ]
- },
- {
-  "v": "1.6.0",
-  "date": "2026-12-05",
-  "titre": "Modèles de la bibliothèque en un clic",
-  "items": [
-   "Accueil : nouveau bouton « 📚 Télécharger depuis la bibliothèque ». Il ouvre la bibliothèque VinZ'Neuron sur les modèles MultiConvert ; le bouton « ⬇ Télécharger et importer » d'un modèle l'ajoute directement dans MultiConvert.",
-   "Si MultiConvert n'est pas ouvert dans le même navigateur (par exemple l'appli installée sur iPhone), le fichier est simplement téléchargé : importez-le avec « Importer un fichier .json » (nouveau nom du bouton d'import)."
-  ]
- },
- {
-  "v": "1.5.1",
-  "date": "2026-12-04",
-  "titre": "Partage par QR code",
-  "items": [
-   "Partage par QR code : la fenêtre « Partager » affiche un QR code (une suite de codes si le modèle est volumineux) et le bouton « 📷 Scanner un QR » récupère un modèle depuis l'écran d'un autre appareil, sans réseau."
-  ]
- },
- {
-  "v": "1.5.0",
-  "date": "2026-12-04",
-  "titre": "Partage vers la bibliothèque",
-  "items": [
-   "Le bouton « 📤 Partager » d'un modèle ouvre une fenêtre : télécharger le fichier .json, l'envoyer, ou le proposer directement à la bibliothèque VinZ'Neuron."
-  ]
- },
- {
-  "v": "1.4.1",
-  "date": "2026-12-04",
-  "titre": "Colonne « Barème MultiConvert » dans SuiviProf",
-  "items": [
-   "Dans SuiviProf, la colonne qui utilise vos modèles s'appelle désormais « 🔁 Barème MultiConvert » (anciennement « Conversion ») : les textes de MultiConvert reprennent ce nom."
-  ]
- },
- {
-  "v": "1.4.0",
-  "date": "2026-12-02",
-  "titre": "Même échelle dans SuiviProf",
-  "items": [
-   "L'échelle curseur de l'onglet « Évaluer » devient un composant commun (mc-scale.js) : SuiviProf l'utilise dans sa fenêtre d'évaluation (colonne « 🔁 Conversion » en saisie directe).",
-   "Les performances saisies sur l'échelle dans SuiviProf arrivent dans l'onglet « Évaluer » et dans MesAppsEPS Prof.",
-   "Le transfert vers SuiviProf alimente aussi une colonne en saisie directe déjà créée dans la séance."
-  ]
- },
- {
-  "v": "1.3.0",
-  "date": "2026-12-02",
-  "titre": "Transfert vers SuiviProf",
-  "items": [
-   "Onglet « Évaluer » : bouton « ➡️ Transférer vers SuiviProf », comme dans CompEval. Les performances de la classe ou du groupe à la date choisie sont écrites dans la séance de même date du carnet SuiviProf (séance créée si un cycle couvre la date).",
-   "SuiviProf reçoit une colonne de performance et une colonne « 🔁 Conversion » avec une copie du barème : la note est calculée par SuiviProf et compte dans la moyenne. Barème adapté et table choisie à la main sont repris ; absents et dispensés vont dans Appel et Dispense.",
-   "Sens inverse : une performance saisie dans SuiviProf dans cette colonne revient dans MultiConvert et est enregistrée dans MesAppsEPS Prof."
-  ]
- },
- {
-  "v": "1.2.0",
-  "date": "2026-12-02",
-  "titre": "Évaluer une classe sur un barème",
-  "items": [
-   "Nouvel onglet « Évaluer » : choisissez un barème, une classe ou un groupe d'enseignement (élèves de MesAppsEPS Prof) et la date, comme dans CompEval.",
-   "Pour chaque élève, le barème s'affiche en échelle verticale : faites glisser le curseur (ou touchez l'échelle) jusqu'à la performance, la note s'affiche aussitôt. Saisie exacte possible au clavier (ex. 3:56.2) ; flèches haut / bas sur l'échelle.",
-   "La meilleure performance est toujours en haut, y compris pour les temps de course ; les seuils du barème sont gradués avec leur note.",
-   "Table choisie automatiquement selon le sexe de l'élève (portail) ; un clic suffit pour passer en barème adapté (retenu pour les séances suivantes).",
-   "Présent / Absent / Dispensé, commentaire, élève suivant, pastilles de suivi, récapitulatif de la classe avec la moyenne.",
-   "Chaque saisie est enregistrée dans MesAppsEPS Prof (feuille « multiconvert » : date, barème, table, performance, note) ; export .xlsx de la classe."
-  ]
- },
- {
-  "v": "1.1.0",
-  "date": "2026-12-02",
-  "titre": "Barème adapté",
-  "items": [
-   "Un barème peut maintenant avoir une table « Adapté », en plus de la table générale ou des tables filles / garçons : case « Ajouter un barème adapté » dans l'éditeur.",
-   "La table adaptée est commune aux filles et aux garçons. Elle est créée à partir de la table existante, à ajuster ; le générateur, le collage depuis un tableur et la copie entre tables fonctionnent aussi pour elle.",
-   "Le testeur et la courbe du barème affichent la table adaptée (en vert).",
-   "Dans SuiviProf (colonne « 🔁 Conversion »), on coche les élèves qui relèvent du barème adapté ; les autres sont notés avec la table normale."
-  ]
- },
- {
-  "v": "1.0.1",
-  "date": "2026-12-01",
-  "titre": "Nouveau logo",
-  "items": [
-   "MultiConvert change de logo : coureur, VMA, distance, temps et barèmes."
-  ]
- },
- {
-  "v": "1.0.0",
-  "date": "2026-11-30",
-  "titre": "MultiConvert 1.0 — bienvenue !",
-  "items": [
-   "Conversions guidées, sans formule à écrire : temps → vitesse, temps → allure, distance en un temps fixe → VMA (test 6 min, Cooper), palier → vitesse (navette 20 m), VMA → temps de passage, formule simple a × valeur + b.",
-   "Barèmes de notation : performance → note, par paliers ou progressifs, arrondi au choix, tables filles / garçons, génération automatique d'une table et collage depuis un tableur.",
-   "Testeur intégré : une valeur ou toute une liste, avec le graphique du barème.",
-   "Export .json d'un modèle ou de tous (bibliothèque VinzNeuron, autre appareil) et import.",
-   "Dans SuiviProf : colonne « 🔁 Conversion » qui utilise vos modèles (le barème peut compter dans la moyenne)."
-  ]
- }
+  {
+    "v": "1.6.2",
+    "date": "2026-12-06",
+    "items": [
+      "Nouveau bandeau en haut de l'écran : « Retour vers MesAppsEPS Prof » et « 👥 Import des élèves depuis MesAppsEPS »."
+    ]
+  },
+  {
+    "v": "1.6.1",
+    "date": "2026-12-05",
+    "titre": "Changer la date d'une séance",
+    "items": [
+      "Onglet « Évaluer » : bouton « ✏️ Modifier la date du … » à côté des séances. Les saisies de la classe ou du groupe passent à la nouvelle date, ici et dans MesAppsEPS Prof.",
+      "Si certains élèves ont déjà une saisie à la nouvelle date, un avertissement l'indique avant de la remplacer.",
+      "Une séance déjà transférée dans SuiviProf garde sa date : relancez le transfert depuis la nouvelle date si besoin."
+    ]
+  },
+  {
+    "v": "1.6.0",
+    "date": "2026-12-05",
+    "titre": "Modèles de la bibliothèque en un clic",
+    "items": [
+      "Accueil : nouveau bouton « 📚 Télécharger depuis la bibliothèque ». Il ouvre la bibliothèque VinZ'Neuron sur les modèles MultiConvert ; le bouton « ⬇ Télécharger et importer » d'un modèle l'ajoute directement dans MultiConvert.",
+      "Si MultiConvert n'est pas ouvert dans le même navigateur (par exemple l'appli installée sur iPhone), le fichier est simplement téléchargé : importez-le avec « Importer un fichier .json » (nouveau nom du bouton d'import)."
+    ]
+  },
+  {
+    "v": "1.5.1",
+    "date": "2026-12-04",
+    "titre": "Partage par QR code",
+    "items": [
+      "Partage par QR code : la fenêtre « Partager » affiche un QR code (une suite de codes si le modèle est volumineux) et le bouton « 📷 Scanner un QR » récupère un modèle depuis l'écran d'un autre appareil, sans réseau."
+    ]
+  },
+  {
+    "v": "1.5.0",
+    "date": "2026-12-04",
+    "titre": "Partage vers la bibliothèque",
+    "items": [
+      "Le bouton « 📤 Partager » d'un modèle ouvre une fenêtre : télécharger le fichier .json, l'envoyer, ou le proposer directement à la bibliothèque VinZ'Neuron."
+    ]
+  },
+  {
+    "v": "1.4.1",
+    "date": "2026-12-04",
+    "titre": "Colonne « Barème MultiConvert » dans SuiviProf",
+    "items": [
+      "Dans SuiviProf, la colonne qui utilise vos modèles s'appelle désormais « 🔁 Barème MultiConvert » (anciennement « Conversion ») : les textes de MultiConvert reprennent ce nom."
+    ]
+  },
+  {
+    "v": "1.4.0",
+    "date": "2026-12-02",
+    "titre": "Même échelle dans SuiviProf",
+    "items": [
+      "L'échelle curseur de l'onglet « Évaluer » devient un composant commun (mc-scale.js) : SuiviProf l'utilise dans sa fenêtre d'évaluation (colonne « 🔁 Conversion » en saisie directe).",
+      "Les performances saisies sur l'échelle dans SuiviProf arrivent dans l'onglet « Évaluer » et dans MesAppsEPS Prof.",
+      "Le transfert vers SuiviProf alimente aussi une colonne en saisie directe déjà créée dans la séance."
+    ]
+  },
+  {
+    "v": "1.3.0",
+    "date": "2026-12-02",
+    "titre": "Transfert vers SuiviProf",
+    "items": [
+      "Onglet « Évaluer » : bouton « ➡️ Transférer vers SuiviProf », comme dans CompEval. Les performances de la classe ou du groupe à la date choisie sont écrites dans la séance de même date du carnet SuiviProf (séance créée si un cycle couvre la date).",
+      "SuiviProf reçoit une colonne de performance et une colonne « 🔁 Conversion » avec une copie du barème : la note est calculée par SuiviProf et compte dans la moyenne. Barème adapté et table choisie à la main sont repris ; absents et dispensés vont dans Appel et Dispense.",
+      "Sens inverse : une performance saisie dans SuiviProf dans cette colonne revient dans MultiConvert et est enregistrée dans MesAppsEPS Prof."
+    ]
+  },
+  {
+    "v": "1.2.0",
+    "date": "2026-12-02",
+    "titre": "Évaluer une classe sur un barème",
+    "items": [
+      "Nouvel onglet « Évaluer » : choisissez un barème, une classe ou un groupe d'enseignement (élèves de MesAppsEPS Prof) et la date, comme dans CompEval.",
+      "Pour chaque élève, le barème s'affiche en échelle verticale : faites glisser le curseur (ou touchez l'échelle) jusqu'à la performance, la note s'affiche aussitôt. Saisie exacte possible au clavier (ex. 3:56.2) ; flèches haut / bas sur l'échelle.",
+      "La meilleure performance est toujours en haut, y compris pour les temps de course ; les seuils du barème sont gradués avec leur note.",
+      "Table choisie automatiquement selon le sexe de l'élève (portail) ; un clic suffit pour passer en barème adapté (retenu pour les séances suivantes).",
+      "Présent / Absent / Dispensé, commentaire, élève suivant, pastilles de suivi, récapitulatif de la classe avec la moyenne.",
+      "Chaque saisie est enregistrée dans MesAppsEPS Prof (feuille « multiconvert » : date, barème, table, performance, note) ; export .xlsx de la classe."
+    ]
+  },
+  {
+    "v": "1.1.0",
+    "date": "2026-12-02",
+    "titre": "Barème adapté",
+    "items": [
+      "Un barème peut maintenant avoir une table « Adapté », en plus de la table générale ou des tables filles / garçons : case « Ajouter un barème adapté » dans l'éditeur.",
+      "La table adaptée est commune aux filles et aux garçons. Elle est créée à partir de la table existante, à ajuster ; le générateur, le collage depuis un tableur et la copie entre tables fonctionnent aussi pour elle.",
+      "Le testeur et la courbe du barème affichent la table adaptée (en vert).",
+      "Dans SuiviProf (colonne « 🔁 Conversion »), on coche les élèves qui relèvent du barème adapté ; les autres sont notés avec la table normale."
+    ]
+  },
+  {
+    "v": "1.0.1",
+    "date": "2026-12-01",
+    "titre": "Nouveau logo",
+    "items": [
+      "MultiConvert change de logo : coureur, VMA, distance, temps et barèmes."
+    ]
+  },
+  {
+    "v": "1.0.0",
+    "date": "2026-11-30",
+    "titre": "MultiConvert 1.0 — bienvenue !",
+    "items": [
+      "Conversions guidées, sans formule à écrire : temps → vitesse, temps → allure, distance en un temps fixe → VMA (test 6 min, Cooper), palier → vitesse (navette 20 m), VMA → temps de passage, formule simple a × valeur + b.",
+      "Barèmes de notation : performance → note, par paliers ou progressifs, arrondi au choix, tables filles / garçons, génération automatique d'une table et collage depuis un tableur.",
+      "Testeur intégré : une valeur ou toute une liste, avec le graphique du barème.",
+      "Export .json d'un modèle ou de tous (bibliothèque VinzNeuron, autre appareil) et import.",
+      "Dans SuiviProf : colonne « 🔁 Conversion » qui utilise vos modèles (le barème peut compter dans la moyenne)."
+    ]
+  }
 ]
